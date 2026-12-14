@@ -20,7 +20,7 @@ This is a **creative** app, not a drill. No scores or grades.
 
 - Draw a hand of cards, one per active category.
 - **Lock** any card you like and **reroll** the rest (one card at a time or all unlocked at once).
-- **Countdown timer** with a clear "pencils down" moment for quick sketch rounds.
+- **Browser save:** the last hand is kept in localStorage (card numbers only) so an accidentally closed tab can be recovered. It comes back when the app is opened with no link or with the same link the hand started from; a different link wins.
 - **Copy as text:** copies the current constraints as plain text for pasting into Classroom or a doc. No codes.
 - **Share link:** copies a URL that reproduces the exact roll.
 - **Save as image** (PNG) of the current hand of cards, for keeping or dropping into slides. Generate the image in the browser; no uploads.
@@ -50,6 +50,7 @@ Each category can be turned on or off.
 
 - No constraint ladder (adding cards over time) as a general feature.
 - No roll codes for grading.
+- No countdown timer or "pencils down" screen (removed in v2 at Mr. Comiskey's request).
 
 ## Look and feel (shared with WordPlay)
 
@@ -61,7 +62,8 @@ WordPlay and CueCard share one look, separate from the Lab apps. These are the c
   - **Dark = chalkboard:** deep green-black background, a faint chalk-dust texture, and off-white "chalk" text.
   - **Light = whiteboard/notebook:** white or warm paper background, faint ruled lines, and dark "marker" text.
 - **Color-coding uses chalk colors in dark mode** (yellow, pink, light blue) and **marker colors in light mode** (blue, red, green), so rhyme families and card categories stay readable in both themes.
-- **Fonts:** **Barlow** throughout (it's what Mr. Comiskey uses across his apps): SemiBold or Bold for the actual words and prompts so they're readable from far away, and Barlow Condensed for labels and small UI. An optional hand-lettered font for the app title only, if it helps the chalk/marker feel. Self-host the fonts to keep things fast on Chromebooks.
+- **Fonts:** **Barlow** throughout (it's what Mr. Comiskey uses across his apps): SemiBold or Bold for the actual words and prompts so they're readable from far away, and Barlow Condensed for buttons and small UI. Handwritten fonts add warmth: Caveat Brush for category labels, the deck name, and notes; Cabin Sketch (chalkboard) and Permanent Marker (whiteboard) for the title only (subset to the letters "CueCard"). Self-host the fonts to keep things fast on Chromebooks.
+- **Texture (v2):** chalkboard has chalk dust and faint eraser smudges, and cards are drawn on it with a wobbly chalk outline. Whiteboard is notebook paper (red margin line and blue rules), and cards are ruled index cards. Cards sit at slight tilts, category names get a scribbled underline in their color, and locked cards get a strip of tape. All textures are CSS/SVG drawn by the browser, no image files.
 - Avoid the generic "vibe-coded" look: no gradients, glowing buttons, or emoji used as UI decoration (emoji as visual prompts are fine).
 
 ## Conventions
@@ -72,12 +74,12 @@ WordPlay and CueCard share one look, separate from the Lab apps. These are the c
 - All card text must be school-appropriate.
 - Mr. Comiskey vibecodes and has little coding background: explain changes in plain language and keep the code simple and readable.
 
-## How the code is laid out (v1)
+## How the code is laid out
 
 - Plain static site, no build step: `index.html`, `style.css`, `app.js`, `cards.json`, and `fonts/`.
 - URL format: `?deck=project&cards=format.3,source.7&lock=format` (card numbers start at 1; categories missing from `cards` are turned off).
 - Card colors are assigned by a category's position in the deck (1 to 6, repeating), not stored in `cards.json`.
-- Browser storage holds only `cuecard-theme`, `cuecard-timer`, and `cuecard-chime`.
+- Browser storage holds only `cuecard-theme` and `cuecard-last-hand` ({ from: starting link, hand: current link }).
 
 ## Open items
 

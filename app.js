@@ -10,8 +10,6 @@
    ========================================================= */
 
 // ---------- Settings you might want to change ----------
-const TIMER_CHOICES = [1, 2, 3, 5, 10, 15, 20]; // minutes
-const DEFAULT_TIMER = 5;                          // minutes
 const DEFAULT_DECK = 'project';
 
 // ---------- The current roll ----------
@@ -41,11 +39,11 @@ async function init() {
     return;
   }
 
-  readURL();
+  const restored = loadSavedHand();
   buildPanel();
   setUpButtons();
-  setUpTimer();
   render(true);
+  if (restored) toast('Welcome back: here are the cards you had last time');
 }
 
 // =========================================================
@@ -147,8 +145,8 @@ function currentHand() {
 // Example: ?deck=project&cards=format.3,source.7&lock=format
 // Card numbers in the URL start at 1, like the lines of a list.
 // =========================================================
-function readURL() {
-  const params = new URLSearchParams(location.search);
+function readURL(query) {
+  const params = new URLSearchParams(query);
   state.deckId = getDeck(params.get('deck') || DEFAULT_DECK).id;
   const deck = getDeck();
 
@@ -184,6 +182,39 @@ function writeURL() {
   // URLSearchParams turns commas into %2C; put them back so links stay readable
   const query = params.toString().replace(/%2C/g, ',');
   history.replaceState(null, '', `${location.pathname}?${query}`);
+  saveHand(query);
+}
+
+// =========================================================
+// Browser save
+// If a student closes the tab by accident, their cards come back
+// the next time they open CueCard on that same computer.
+// Only card numbers are saved (no names), and only in that browser.
+// =========================================================
+const SAVE_KEY = 'cuecard-last-hand';
+let openedFrom = ''; // the link this hand started from (for example, the one posted in Classroom)
+
+function loadSavedHand() {
+  const current = location.search.replace(/^\?/, '');
+  let saved = null;
+  try { saved = JSON.parse(localStorage.getItem(SAVE_KEY)); } catch (e) { /* nothing saved */ }
+
+  // Bring the saved cards back when CueCard is opened with no link,
+  // or with the same link the student started from.
+  if (saved && saved.hand && (current === '' || current === saved.from || current === saved.hand)) {
+    openedFrom = saved.from;
+    readURL(saved.hand);
+    return current !== saved.hand; // true = we brought back cards that weren't in the link
+  }
+
+  // Otherwise, use the link (or deal a fresh hand)
+  openedFrom = current;
+  readURL(current);
+  return false;
+}
+
+function saveHand(query) {
+  try { localStorage.setItem(SAVE_KEY, JSON.stringify({ from: openedFrom, hand: query })); } catch (e) { /* private mode: fine */ }
 }
 
 // =========================================================
@@ -218,6 +249,7 @@ function render(dealAll = false, flipped = []) {
     el.className = 'card' + (card.locked ? ' locked' : '');
     el.dataset.color = card.color;
     el.style.setProperty('--i', i);
+    el.style.setProperty('--tilt', `${TILTS[i % TILTS.length]}deg`);
     // If the last row is short, nudge it to the middle
     const leftover = n % cols;
     if (leftover && i === n - leftover) el.style.gridColumnStart = cols - leftover + 1;
@@ -225,7 +257,7 @@ function render(dealAll = false, flipped = []) {
     else if (flipped.includes(card.catId)) el.classList.add('flip');
 
     el.innerHTML = `
-      <div class="card-label"><span></span><span class="num">${i < 9 ? i + 1 : ''}</span></div>
+      <div class="card-label"><span class="name"></span><span class="num">${i < 9 ? i + 1 : ''}</span></div>
       <p class="card-text"></p>
       <div class="card-actions">
         <button class="card-btn lock-btn" type="button" aria-pressed="${card.locked}">
@@ -237,7 +269,7 @@ function render(dealAll = false, flipped = []) {
       </div>`;
 
     // Set text this way so card text can never break the page
-    el.querySelector('.card-label span').textContent = card.name;
+    el.querySelector('.card-label .name').textContent = card.name;
     const textEl = el.querySelector('.card-text');
     textEl.textContent = card.text;
     textEl.classList.add(textSizeClass(card.text));
@@ -261,6 +293,9 @@ function textSizeClass(text) {
 function isEmojiOnly(text) {
   return /\p{Extended_Pictographic}/u.test(text) && !/[A-Za-z0-9]/.test(text);
 }
+
+// Small tilts so the cards look placed by hand, not lined up by a computer
+const TILTS = [-0.8, 0.6, -0.4, 0.7, -0.6, 0.4, -0.7, 0.5, -0.3];
 
 const ICONS = {
   unlocked: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 7.5-2"/></svg>',
@@ -350,7 +385,6 @@ function setUpButtons() {
   $('copyLink').addEventListener('click', copyLink);
   $('saveImage').addEventListener('click', saveImage);
   $('fullscreen').addEventListener('click', toggleFullscreen);
-  $('pencilsClose').addEventListener('click', closePencils);
   document.querySelectorAll('[data-theme-choice]').forEach((btn) => {
     btn.addEventListener('click', () => setTheme(btn.dataset.themeChoice));
   });
@@ -363,7 +397,6 @@ function setUpButtons() {
     if (e.ctrlKey || e.metaKey || e.altKey) return;
     if (e.target.matches('input, textarea, select')) return;
 
-    if (!$('pencils').hidden) { e.preventDefault(); closePencils(); return; }
     if (e.key === 'Escape') { closePanel(); return; }
     if (!$('panel').hidden) return; // don't react to keys while settings are open
 
@@ -372,8 +405,6 @@ function setUpButtons() {
       e.preventDefault();
       document.activeElement.blur();
       rerollUnlocked();
-    } else if (key === 't') {
-      toggleTimer();
     } else if (key === 'f') {
       toggleFullscreen();
     } else if (/^[1-9]$/.test(key)) {
@@ -427,17 +458,29 @@ async function saveImage() {
   const css = getComputedStyle(document.documentElement);
   const color = (name) => css.getPropertyValue(name).trim();
 
-  // Background and title
+  const dark = document.documentElement.dataset.theme !== 'light';
+  const titleFont = dark ? '"Chalk Title"' : '"Marker Title"';
+  await Promise.all([document.fonts.load(`80px ${titleFont}`, 'CueCard'), document.fonts.load('40px "Caveat Brush"')]);
+
+  // Background: chalkboard, or notebook paper with ruled lines
   ctx.fillStyle = color('--bg');
   ctx.fillRect(0, 0, W, H);
-  ctx.fillStyle = color('--text');
+  if (!dark) {
+    ctx.fillStyle = 'rgba(90, 130, 180, 0.15)';
+    for (let ly = 40; ly < H; ly += 40) ctx.fillRect(0, ly, W, 2);
+    ctx.fillStyle = 'rgba(205, 70, 70, 0.28)';
+    ctx.fillRect(40, 0, 3, H);
+  }
+
+  // Title and deck name
   ctx.textBaseline = 'alphabetic';
-  ctx.font = '700 64px Barlow';
-  ctx.fillText('CueCard', PAD, 110);
+  ctx.fillStyle = color('--text');
+  ctx.font = `80px ${titleFont}`;
+  ctx.fillText('CueCard', PAD, 115);
   const titleWidth = ctx.measureText('CueCard').width;
   ctx.fillStyle = color('--muted');
-  ctx.font = '600 44px "Barlow Condensed"';
-  ctx.fillText(getDeck().name, PAD + titleWidth + 28, 110);
+  ctx.font = '52px "Caveat Brush"';
+  ctx.fillText(getDeck().name, PAD + titleWidth + 30, 112);
 
   // Cards
   const hand = currentHand();
@@ -454,26 +497,55 @@ async function saveImage() {
     const y = TOP + Math.floor(i / cols) * (ch + GAP);
     const catColor = color(`--c${card.color}`);
 
-    // Card body, outline, and colored top band
-    ctx.fillStyle = color('--card');
-    roundRect(ctx, x, y, cw, ch, 18); ctx.fill();
-    ctx.strokeStyle = card.locked ? catColor : color('--line');
-    ctx.lineWidth = card.locked ? 5 : 2;
-    roundRect(ctx, x, y, cw, ch, 18); ctx.stroke();
+    // Tilt the card a little, the same way as on screen
     ctx.save();
-    roundRect(ctx, x, y, cw, ch, 18); ctx.clip();
-    ctx.fillStyle = catColor;
-    ctx.fillRect(x, y, cw, 14);
-    ctx.restore();
+    ctx.translate(x + cw / 2, y + ch / 2);
+    ctx.rotate((TILTS[i % TILTS.length] * Math.PI) / 180);
+    ctx.translate(-(x + cw / 2), -(y + ch / 2));
 
-    // Category label
+    // Card body and outline
+    if (dark) {
+      ctx.fillStyle = color('--card');
+      roundRect(ctx, x, y, cw, ch, 10); ctx.fill();
+      ctx.strokeStyle = card.locked ? catColor : color('--line');
+      ctx.lineWidth = card.locked ? 5 : 3;
+      roundRect(ctx, x, y, cw, ch, 10); ctx.stroke();
+    } else {
+      ctx.shadowColor = 'rgba(60, 50, 30, 0.18)';
+      ctx.shadowBlur = 16;
+      ctx.shadowOffsetY = 5;
+      ctx.fillStyle = color('--card');
+      ctx.fillRect(x, y, cw, ch);
+      ctx.shadowColor = 'transparent';
+      if (card.locked) { ctx.strokeStyle = catColor; ctx.lineWidth = 3; ctx.strokeRect(x, y, cw, ch); }
+    }
+
+    // Category label, handwritten, with a scribbled underline
     ctx.fillStyle = catColor;
-    ctx.font = '700 34px "Barlow Condensed"';
-    ctx.fillText(card.name.toUpperCase(), x + 30, y + 64);
+    ctx.font = '50px "Caveat Brush"';
+    ctx.fillText(card.name, x + 30, y + 70);
+    const labelW = ctx.measureText(card.name).width;
+    ctx.strokeStyle = catColor;
+    ctx.lineWidth = 5;
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.moveTo(x + 28, y + 88);
+    ctx.bezierCurveTo(x + 28 + labelW * 0.3, y + 80, x + 28 + labelW * 0.6, y + 92, x + 34 + labelW, y + 84);
+    ctx.stroke();
+
+    // A strip of tape on locked cards
+    if (card.locked) {
+      ctx.save();
+      ctx.translate(x + cw / 2, y);
+      ctx.rotate(-0.05);
+      ctx.fillStyle = color('--tape');
+      ctx.fillRect(-85, -16, 170, 32);
+      ctx.restore();
+    }
 
     // Card text: shrink until it fits
     ctx.fillStyle = color('--text');
-    const boxW = cw - 60, boxH = ch - 110;
+    const boxW = cw - 60, boxH = ch - 120;
     let size = isEmojiOnly(card.text) ? 130 : 84;
     let lines;
     do {
@@ -483,8 +555,9 @@ async function saveImage() {
     } while ((lines.length * size * 1.18 > boxH || lines.some((l) => ctx.measureText(l).width > boxW)) && size > 20);
     size += 4;
     const lineH = size * 1.15;
-    let ty = y + 90 + (boxH - lines.length * lineH) / 2 + size * 0.85;
+    let ty = y + 100 + (boxH - lines.length * lineH) / 2 + size * 0.85;
     lines.forEach((line) => { ctx.fillText(line, x + 30, ty); ty += lineH; });
+    ctx.restore();
   });
 
   canvas.toBlob((blob) => {
@@ -518,120 +591,6 @@ function roundRect(ctx, x, y, w, h, r) {
   ctx.arcTo(x, y + h, x, y, r);
   ctx.arcTo(x, y, x + w, y, r);
   ctx.closePath();
-}
-
-// =========================================================
-// Countdown timer
-// =========================================================
-const timer = {
-  minutes: DEFAULT_TIMER,
-  remaining: DEFAULT_TIMER * 60 * 1000, // milliseconds left
-  endsAt: null,                         // set while running
-  tick: null,
-};
-
-function setUpTimer() {
-  const saved = Number(localStorage.getItem('cuecard-timer'));
-  if (TIMER_CHOICES.includes(saved)) timer.minutes = saved;
-  timer.remaining = timer.minutes * 60000;
-
-  const chime = $('chime');
-  chime.checked = localStorage.getItem('cuecard-chime') !== 'off';
-  chime.addEventListener('change', () => localStorage.setItem('cuecard-chime', chime.checked ? 'on' : 'off'));
-
-  const chips = $('timerChips');
-  TIMER_CHOICES.forEach((m) => {
-    const chip = document.createElement('button');
-    chip.type = 'button';
-    chip.className = 'chip';
-    chip.textContent = `${m} min`;
-    chip.addEventListener('click', () => {
-      timer.minutes = m;
-      localStorage.setItem('cuecard-timer', m);
-      resetTimer();
-    });
-    chips.appendChild(chip);
-  });
-
-  $('timerToggle').addEventListener('click', toggleTimer);
-  $('timerReset').addEventListener('click', resetTimer);
-  showTimer();
-}
-
-function toggleTimer() {
-  if (timer.endsAt) {
-    // Pause
-    timer.remaining = timer.endsAt - Date.now();
-    timer.endsAt = null;
-    clearInterval(timer.tick);
-  } else {
-    // Start (or restart after it ran out)
-    if (timer.remaining <= 0) timer.remaining = timer.minutes * 60000;
-    timer.endsAt = Date.now() + timer.remaining;
-    timer.tick = setInterval(updateTimer, 200);
-  }
-  showTimer();
-}
-
-function resetTimer() {
-  clearInterval(timer.tick);
-  timer.endsAt = null;
-  timer.remaining = timer.minutes * 60000;
-  showTimer();
-}
-
-function updateTimer() {
-  timer.remaining = timer.endsAt - Date.now();
-  if (timer.remaining <= 0) {
-    clearInterval(timer.tick);
-    timer.endsAt = null;
-    timer.remaining = 0;
-    pencilsDown();
-  }
-  showTimer();
-}
-
-function showTimer() {
-  const secs = Math.ceil(Math.max(0, timer.remaining) / 1000);
-  $('timerToggle').textContent = `${Math.floor(secs / 60)}:${String(secs % 60).padStart(2, '0')}`;
-  const box = $('timer');
-  const full = timer.remaining === timer.minutes * 60000;
-  box.classList.toggle('running', !!timer.endsAt);
-  box.classList.toggle('paused', !timer.endsAt && !full);
-  box.classList.toggle('ending', secs <= 10 && (!!timer.endsAt || secs === 0));
-  document.querySelectorAll('#timerChips .chip').forEach((chip, i) => {
-    chip.setAttribute('aria-pressed', TIMER_CHOICES[i] === timer.minutes);
-  });
-}
-
-function pencilsDown() {
-  $('pencils').hidden = false;
-  $('pencilsClose').focus();
-  if ($('chime').checked) playChime();
-}
-
-function closePencils() {
-  $('pencils').hidden = true;
-  resetTimer();
-}
-
-// A short, friendly two-note chime made in the browser (no sound files)
-function playChime() {
-  try {
-    const audio = new AudioContext();
-    [[784, 0], [1047, 0.18]].forEach(([freq, start]) => {
-      const osc = audio.createOscillator();
-      const gain = audio.createGain();
-      osc.frequency.value = freq;
-      osc.connect(gain).connect(audio.destination);
-      const t = audio.currentTime + start;
-      gain.gain.setValueAtTime(0.0001, t);
-      gain.gain.exponentialRampToValueAtTime(0.3, t + 0.02);
-      gain.gain.exponentialRampToValueAtTime(0.0001, t + 0.9);
-      osc.start(t);
-      osc.stop(t + 1);
-    });
-  } catch (e) { /* no sound available: that's fine */ }
 }
 
 // =========================================================

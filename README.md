@@ -10,8 +10,8 @@ Live at **cuecard.mrcomiskey.com**.
 | `cards.json` | **All the cards and decks.** This is the file you'll edit most. |
 | `index.html` | The page layout. |
 | `style.css` | Colors, fonts, and sizes (chalkboard and whiteboard themes). |
-| `app.js` | How everything works: dealing, locking, rerolling, the timer, and sharing. |
-| `fonts/` | Barlow and Barlow Condensed, stored here so the app loads fast on Chromebooks. |
+| `app.js` | How everything works: dealing, locking, rerolling, saving, and sharing. |
+| `fonts/` | All the fonts, stored here so the app loads fast on Chromebooks. |
 | `favicon.svg` | The little icon in the browser tab. |
 
 There's no build step. Vercel serves these files as they are.
@@ -65,7 +65,6 @@ A share link stores **which card number** is showing in each category (for examp
 
 - **Reroll unlocked** (or the Space bar) rerolls every card that isn't locked.
 - **Lock** a card to keep it. Keys **1** to **9** lock cards too.
-- Click the **timer** (or press **T**) to start or pause it. Pick the length in Settings.
 - **Share link** copies a link that gives everyone the same cards.
 - **Copy as text** copies the cards for Google Classroom or a doc.
 - **Save as image** downloads a slide-sized picture (made right in the browser; nothing is uploaded).
@@ -73,7 +72,12 @@ A share link stores **which card number** is showing in each category (for examp
 
 ## Privacy
 
-No accounts, no names, no backend, and no analytics. The only things saved in the browser are the theme, the timer length, and the chime setting.
+No accounts, no names, no backend, and no analytics. The browser remembers only two things, on that one computer:
+
+- the theme (chalkboard or whiteboard), and
+- the **last hand of cards** (just card numbers), so a student who closes the tab by accident gets their cards back.
+
+When a student opens CueCard with no link, or with the same link they started from (for example, the one posted in Classroom), their last cards come back with a "Welcome back" note. Opening a **different** link shows that link's cards instead.
 
 ## Running it on your computer (optional)
 
@@ -87,4 +91,9 @@ Then go to http://localhost:8000.
 
 ## Fonts
 
-Barlow and Barlow Condensed are under the SIL Open Font License (see `fonts/OFL-LICENSE.txt`).
+- **Barlow** (Bold): the card prompts, so they're readable from the back of the room.
+- **Barlow Condensed:** buttons and small settings text.
+- **Caveat Brush:** handwritten category labels, deck name, and notes.
+- **Cabin Sketch** (chalkboard) and **Permanent Marker** (whiteboard): the CueCard title. These two files are trimmed to only the letters in "CueCard" so they stay tiny. If you ever want to use them for other words, download the full font again.
+
+Licenses are in the `fonts` folder (SIL Open Font License, plus Apache 2.0 for Permanent Marker).
