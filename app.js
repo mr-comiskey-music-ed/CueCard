@@ -220,7 +220,7 @@ function saveHand(query) {
 // =========================================================
 // Drawing the cards on screen
 // =========================================================
-// dealAll: animate every card dealing in
+// dealAll: flip every card over (a new hand)
 // flipped: list of category ids whose card just changed (they flip)
 function render(dealAll = false, flipped = []) {
   const hand = currentHand();
@@ -244,17 +244,20 @@ function render(dealAll = false, flipped = []) {
   }
 
   handEl.innerHTML = '';
+  let flipOrder = 0;
   hand.forEach((card, i) => {
     const el = document.createElement('article');
     el.className = 'card' + (card.locked ? ' locked' : '');
     el.dataset.color = card.color;
-    el.style.setProperty('--i', i);
     el.style.setProperty('--tilt', `${TILTS[i % TILTS.length]}deg`);
     // If the last row is short, nudge it to the middle
     const leftover = n % cols;
     if (leftover && i === n - leftover) el.style.gridColumnStart = cols - leftover + 1;
-    if (dealAll) el.classList.add('deal');
-    else if (flipped.includes(card.catId)) el.classList.add('flip');
+    // Cards that are new or just rerolled flip over, one right after another
+    if (dealAll || flipped.includes(card.catId)) {
+      el.classList.add('flip');
+      el.style.setProperty('--i', flipOrder++);
+    }
 
     el.innerHTML = `
       <div class="card-label"><span class="name"></span><span class="num">${i < 9 ? i + 1 : ''}</span></div>
@@ -337,7 +340,7 @@ function buildPanel() {
     const info = categoryInfo(catId);
     const label = document.createElement('label');
     label.className = 'check';
-    label.style.setProperty('--cat', `var(--c${colorFor(catId)})`);
+    label.style.setProperty('--paper', `var(--paper-${colorFor(catId)})`);
     label.innerHTML = '<input type="checkbox"><span class="swatch"></span><span></span>';
     label.lastChild.textContent = info.name;
     const box = label.querySelector('input');
@@ -462,15 +465,12 @@ async function saveImage() {
   const titleFont = dark ? '"Chalk Title"' : '"Marker Title"';
   await Promise.all([document.fonts.load(`80px ${titleFont}`, 'CueCard'), document.fonts.load('40px "Caveat Brush"')]);
 
-  // Background: chalkboard, or notebook paper with ruled lines
+  // Background: the board, with its frame around the edge
   ctx.fillStyle = color('--bg');
   ctx.fillRect(0, 0, W, H);
-  if (!dark) {
-    ctx.fillStyle = 'rgba(90, 130, 180, 0.15)';
-    for (let ly = 40; ly < H; ly += 40) ctx.fillRect(0, ly, W, 2);
-    ctx.fillStyle = 'rgba(205, 70, 70, 0.28)';
-    ctx.fillRect(40, 0, 3, H);
-  }
+  ctx.strokeStyle = color('--frame');
+  ctx.lineWidth = 28;
+  ctx.strokeRect(0, 0, W, H);
 
   // Title and deck name
   ctx.textBaseline = 'alphabetic';
@@ -495,43 +495,31 @@ async function saveImage() {
     const shift = leftover && i >= n - leftover ? ((cols - leftover) * (cw + GAP)) / 2 : 0;
     const x = PAD + shift + (i % cols) * (cw + GAP);
     const y = TOP + Math.floor(i / cols) * (ch + GAP);
-    const catColor = color(`--c${card.color}`);
 
-    // Tilt the card a little, the same way as on screen
+    // Tilt the card a little, the same way as on screen (locked cards sit straight)
     ctx.save();
-    ctx.translate(x + cw / 2, y + ch / 2);
-    ctx.rotate((TILTS[i % TILTS.length] * Math.PI) / 180);
-    ctx.translate(-(x + cw / 2), -(y + ch / 2));
-
-    // Card body and outline
-    if (dark) {
-      ctx.fillStyle = color('--card');
-      roundRect(ctx, x, y, cw, ch, 10); ctx.fill();
-      ctx.strokeStyle = card.locked ? catColor : color('--line');
-      ctx.lineWidth = card.locked ? 5 : 3;
-      roundRect(ctx, x, y, cw, ch, 10); ctx.stroke();
-    } else {
-      ctx.shadowColor = 'rgba(60, 50, 30, 0.18)';
-      ctx.shadowBlur = 16;
-      ctx.shadowOffsetY = 5;
-      ctx.fillStyle = color('--card');
-      ctx.fillRect(x, y, cw, ch);
-      ctx.shadowColor = 'transparent';
-      if (card.locked) { ctx.strokeStyle = catColor; ctx.lineWidth = 3; ctx.strokeRect(x, y, cw, ch); }
+    if (!card.locked) {
+      ctx.translate(x + cw / 2, y + ch / 2);
+      ctx.rotate((TILTS[i % TILTS.length] * Math.PI) / 180);
+      ctx.translate(-(x + cw / 2), -(y + ch / 2));
     }
 
-    // Category label, handwritten, with a scribbled underline
-    ctx.fillStyle = catColor;
+    // The colored index card, with a shadow and faint printed rules
+    ctx.shadowColor = 'rgba(0, 0, 0, 0.25)';
+    ctx.shadowBlur = 18;
+    ctx.shadowOffsetY = 6;
+    ctx.fillStyle = color(`--paper-${card.color}`);
+    ctx.fillRect(x, y, cw, ch);
+    ctx.shadowColor = 'transparent';
+    ctx.fillStyle = 'rgba(0, 0, 0, 0.07)';
+    for (let ly = y + 140; ly < y + ch - 10; ly += 44) ctx.fillRect(x, ly, cw, 2);
+
+    // Category label, handwritten on the card's header line
+    ctx.fillStyle = color('--ink');
     ctx.font = '50px "Caveat Brush"';
-    ctx.fillText(card.name, x + 30, y + 70);
-    const labelW = ctx.measureText(card.name).width;
-    ctx.strokeStyle = catColor;
-    ctx.lineWidth = 5;
-    ctx.lineCap = 'round';
-    ctx.beginPath();
-    ctx.moveTo(x + 28, y + 88);
-    ctx.bezierCurveTo(x + 28 + labelW * 0.3, y + 80, x + 28 + labelW * 0.6, y + 92, x + 34 + labelW, y + 84);
-    ctx.stroke();
+    ctx.fillText(card.name, x + 30, y + 68);
+    ctx.fillStyle = 'rgba(0, 0, 0, 0.28)';
+    ctx.fillRect(x, y + 86, cw, 3);
 
     // A strip of tape on locked cards
     if (card.locked) {
@@ -544,7 +532,7 @@ async function saveImage() {
     }
 
     // Card text: shrink until it fits
-    ctx.fillStyle = color('--text');
+    ctx.fillStyle = color('--ink');
     const boxW = cw - 60, boxH = ch - 120;
     let size = isEmojiOnly(card.text) ? 130 : 84;
     let lines;

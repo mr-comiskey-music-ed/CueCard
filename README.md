@@ -9,7 +9,7 @@ Live at **cuecard.mrcomiskey.com**.
 | --- | --- |
 | `cards.json` | **All the cards and decks.** This is the file you'll edit most. |
 | `index.html` | The page layout. |
-| `style.css` | Colors, fonts, and sizes (chalkboard and whiteboard themes). |
+| `style.css` | Colors, fonts, and sizes: the chalkboard and whiteboard, the trays, and the index cards. |
 | `app.js` | How everything works: dealing, locking, rerolling, saving, and sharing. |
 | `fonts/` | All the fonts, stored here so the app loads fast on Chromebooks. |
 | `favicon.svg` | The little icon in the browser tab. |
@@ -48,7 +48,7 @@ The file has two parts.
 ```
 
 - **`group`** puts decks under a heading in the settings panel ("Class decks" or "Songwriting spirals").
-- **Colors** are automatic: cards get colors in the order the deck lists its categories.
+- **Colors** are automatic: cards get index card colors (yellow, pink, blue, orange, green, and lavender) in the order the deck lists its categories.
 - **Required technique** cards in the Project deck are general starters. Swap them for the techniques from the unit you're wrapping up.
 
 ### Rules for editing JSON (so nothing breaks)

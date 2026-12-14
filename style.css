@@ -1,7 +1,7 @@
 /* =========================================================
    CueCard styles
-   - Two themes: "dark" (chalkboard) and "light" (whiteboard / notebook)
-   - Category colors 1–6 change with the theme
+   - Two boards: "dark" (chalkboard) and "light" (whiteboard)
+   - The cards are colored index cards on either board
    ========================================================= */
 
 /* ---------- Fonts (self-hosted, in the fonts folder) ---------- */
@@ -17,81 +17,90 @@
 @font-face { font-family: "Chalk Title"; font-display: swap; src: url("fonts/cabin-sketch-title.woff2") format("woff2"); }
 @font-face { font-family: "Marker Title"; font-display: swap; src: url("fonts/permanent-marker-title.woff2") format("woff2"); }
 
-/* ---------- Theme colors and textures ---------- */
-/* Dark = chalkboard: chalk colors */
+/* ---------- Index card colors (the same on both boards) ---------- */
+:root {
+  --paper-1: #fbf0a4; /* canary yellow */
+  --paper-2: #f9cbd6; /* pink */
+  --paper-3: #c3e2f4; /* blue */
+  --paper-4: #fcd6ac; /* orange */
+  --paper-5: #d2ebc4; /* green */
+  --paper-6: #ded2f3; /* lavender */
+  --ink: #1d2226;
+  --ink-soft: rgba(29, 34, 38, 0.62);
+  --tape: rgba(240, 232, 205, 0.72);
+}
+
+/* ---------- The two boards ---------- */
+/* Dark = chalkboard: wood frame, chalk tray, chalk-colored writing on the board */
 :root,
 [data-theme="dark"] {
   --bg: #1b2520;
-  --card: rgba(255, 255, 255, 0.035);
   --text: #eeede6;
   --muted: #a9b2ab;
-  --line: rgba(238, 237, 230, 0.55);
-  --c1: #f3e17a; /* yellow chalk */
-  --c2: #f4a7c5; /* pink chalk */
-  --c3: #9fd3f2; /* light blue chalk */
-  --c4: #f5b97f; /* orange chalk */
-  --c5: #addfa4; /* green chalk */
-  --c6: #c9b7f2; /* lavender chalk */
-  --tape: rgba(236, 228, 196, 0.62);
+  --line: rgba(238, 237, 230, 0.45);
+  --frame: #6e4b2c;
+  --tray: #5c3e24;
+  --tray-edge: #84603d;
+  --tray-text: #efe4cf;
   --title-font: "Chalk Title", "Caveat Brush", sans-serif;
   /* Chalk dust (fine speckles) and eraser smudges (big soft clouds).
      Both are tiny patterns the browser draws itself: no image files. */
   --dust: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .08 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
   --smudge: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1800' height='1200'%3E%3Cfilter id='s'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.004 .012' numOctaves='3' seed='7' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .13 -.04'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23s)'/%3E%3C/svg%3E");
-  --page: var(--dust), var(--smudge);
+  --board: var(--dust), var(--smudge);
   color-scheme: dark;
 }
 
-/* Light = whiteboard / notebook: marker colors */
+/* Light = whiteboard: metal frame, marker tray, marker-colored writing on the board */
 [data-theme="light"] {
-  --bg: #fbf8f1;
-  --card: #fffefa;
+  --bg: #f6f7f4;
   --text: #1d2226;
   --muted: #5b636a;
   --line: rgba(29, 34, 38, 0.3);
-  --c1: #1c5fc0; /* blue marker */
-  --c2: #c3302a; /* red marker */
-  --c3: #1d7e44; /* green marker */
-  --c4: #b4560b; /* orange marker */
-  --c5: #6a3c9e; /* purple marker */
-  --c6: #0d7a85; /* teal marker */
-  --tape: rgba(238, 222, 170, 0.75);
+  --frame: #b7bcc2;
+  --tray: #c9cdd2;
+  --tray-edge: #e6e8eb;
+  --tray-text: #2a2f33;
   --title-font: "Marker Title", "Caveat Brush", sans-serif;
-  /* Notebook paper: a red margin line and faint blue rules */
-  --page:
-    linear-gradient(to right, transparent 0 2.6rem, rgba(205, 70, 70, 0.28) 2.6rem calc(2.6rem + 2px), transparent calc(2.6rem + 2px)),
-    repeating-linear-gradient(to bottom, transparent 0 31px, rgba(90, 130, 180, 0.15) 31px 32px);
+  /* Faint "ghosting" left behind by old erased marker */
+  --ghost: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1800' height='1200'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.003 .01' numOctaves='3' seed='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .35 0 0 0 0 .4 0 0 0 0 .5 0 0 0 .09 -.03'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E");
+  --board: var(--ghost);
   color-scheme: light;
 }
 
-/* ---------- Page ---------- */
+/* ---------- Page = the board ---------- */
 * { box-sizing: border-box; }
 
 html, body { height: 100%; margin: 0; }
 
 body {
   background-color: var(--bg);
-  background-image: var(--page);
+  background-image: var(--board);
   color: var(--text);
   font-family: "Barlow", system-ui, sans-serif;
   font-weight: 600;
   display: flex;
   flex-direction: column;
   overflow: hidden;
+  border: 12px solid var(--frame); /* the board's frame */
+  border-bottom: 0;                 /* the tray closes off the bottom */
 }
 
 button { font: inherit; color: inherit; cursor: pointer; }
-button:focus-visible { outline: 3px solid var(--c3); outline-offset: 2px; }
+button:focus-visible { outline: 3px solid currentColor; outline-offset: 2px; }
 
 svg { width: 1.3em; height: 1.3em; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
 
-/* ---------- Top bar ---------- */
+[data-theme="dark"] .marker-only,
+[data-theme="light"] .chalk-only { display: none; }
+
+/* ---------- Top bar (written on the board) ---------- */
 .topbar {
   display: flex;
   justify-content: space-between;
   align-items: center;
   gap: 1rem;
-  padding: 0.7rem 1.4rem 0.4rem 3.4rem;
+  padding: 0.6rem 1.4rem 0.3rem;
 }
 
 .brand { display: flex; align-items: baseline; gap: 1rem; min-width: 0; }
@@ -132,6 +141,7 @@ svg { width: 1.3em; height: 1.3em; fill: none; stroke: currentColor; stroke-widt
   border-radius: 255px 18px 225px 18px / 18px 225px 18px 255px;
   border: 2px solid var(--text);
   background: transparent;
+  white-space: nowrap;
 }
 .btn.primary { background: var(--text); color: var(--bg); }
 .btn:hover { rotate: -1deg; }
@@ -147,16 +157,6 @@ svg { width: 1.3em; height: 1.3em; fill: none; stroke: currentColor; stroke-widt
 }
 .icon-btn:hover { border-color: var(--text); }
 
-.link-btn {
-  background: none;
-  border: 0;
-  padding: 0.1rem 0.2rem;
-  font-family: "Caveat Brush", cursive;
-  font-size: 1.45rem;
-  color: var(--muted);
-}
-.link-btn:hover { color: var(--text); text-decoration: underline wavy var(--line) 1.5px; text-underline-offset: 5px; }
-
 /* ---------- The hand of cards ---------- */
 .hand {
   flex: 1;
@@ -166,7 +166,7 @@ svg { width: 1.3em; height: 1.3em; fill: none; stroke: currentColor; stroke-widt
   grid-template-columns: repeat(calc(var(--cols, 3) * 2), 1fr);
   grid-template-rows: repeat(var(--rows, 2), 1fr);
   gap: clamp(1rem, 2vw, 2rem);
-  padding: 1rem clamp(1rem, 2.4vw, 2.6rem) 0.8rem clamp(3.2rem, 4vw, 4rem);
+  padding: 1rem clamp(1rem, 2.4vw, 2.6rem) 1.2rem;
 }
 
 .empty {
@@ -179,8 +179,9 @@ svg { width: 1.3em; height: 1.3em; fill: none; stroke: currentColor; stroke-widt
   text-align: center;
 }
 
+/* ---------- Index cards ---------- */
 .card {
-  --cat: var(--c1);
+  --paper: var(--paper-1);
   grid-column-end: span 2;
   container-type: size;
   position: relative;
@@ -188,42 +189,26 @@ svg { width: 1.3em; height: 1.3em; fill: none; stroke: currentColor; stroke-widt
   flex-direction: column;
   min-width: 0;
   min-height: 0;
-  background-color: var(--card);
-  padding: 0.8rem 1.1rem 0.5rem 1.2rem;
+  padding: 0.7rem 1.1rem 0.5rem 1.2rem;
+  color: var(--ink);
+  border-radius: 3px;
+  /* Colored card stock with faint printed rules */
+  background-color: var(--paper);
+  background-image: repeating-linear-gradient(to bottom, transparent 0 calc(2.4rem - 1px), rgba(0, 0, 0, 0.07) calc(2.4rem - 1px) 2.4rem);
+  background-position: 0 1.4rem;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.2), 0 8px 18px rgba(0, 0, 0, 0.16);
   rotate: var(--tilt, 0deg); /* a slight tilt, set by app.js */
 }
 
-.card[data-color="1"] { --cat: var(--c1); }
-.card[data-color="2"] { --cat: var(--c2); }
-.card[data-color="3"] { --cat: var(--c3); }
-.card[data-color="4"] { --cat: var(--c4); }
-.card[data-color="5"] { --cat: var(--c5); }
-.card[data-color="6"] { --cat: var(--c6); }
+.card[data-color="1"] { --paper: var(--paper-1); }
+.card[data-color="2"] { --paper: var(--paper-2); }
+.card[data-color="3"] { --paper: var(--paper-3); }
+.card[data-color="4"] { --paper: var(--paper-4); }
+.card[data-color="5"] { --paper: var(--paper-5); }
+.card[data-color="6"] { --paper: var(--paper-6); }
 
-/* Chalkboard cards: drawn on the board with a wobbly chalk outline */
-[data-theme="dark"] .card { background-image: var(--dust); border-radius: 10px; }
-[data-theme="dark"] .card::before {
-  content: "";
-  position: absolute;
-  inset: -3px;
-  pointer-events: none;
-  background: var(--line);
-  /* The outline shape: a hand-drawn rectangle, stretched to fit the card */
-  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' preserveAspectRatio='none'%3E%3Cg fill='none' stroke='%23000' stroke-linecap='round' vector-effect='non-scaling-stroke'%3E%3Cpath vector-effect='non-scaling-stroke' stroke-width='3' d='M1.5 2.5C30 1.2 68 3.2 98.4 1.8C99.2 30 97.8 72 98.6 98.2C70 99 28 97.4 1.8 98.6C1 70 2.6 30 1.5 2.5Z'/%3E%3Cpath vector-effect='non-scaling-stroke' stroke-width='1.5' stroke-opacity='.5' d='M3 1.4C40 2.6 72 0.9 97 2.8M98 4C98.8 40 97.4 80 99.1 96M96.5 99C60 97.8 30 99.2 3.2 97.6'/%3E%3C/g%3E%3C/svg%3E") 0 0 / 100% 100%;
-          mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' preserveAspectRatio='none'%3E%3Cg fill='none' stroke='%23000' stroke-linecap='round' vector-effect='non-scaling-stroke'%3E%3Cpath vector-effect='non-scaling-stroke' stroke-width='3' d='M1.5 2.5C30 1.2 68 3.2 98.4 1.8C99.2 30 97.8 72 98.6 98.2C70 99 28 97.4 1.8 98.6C1 70 2.6 30 1.5 2.5Z'/%3E%3Cpath vector-effect='non-scaling-stroke' stroke-width='1.5' stroke-opacity='.5' d='M3 1.4C40 2.6 72 0.9 97 2.8M98 4C98.8 40 97.4 80 99.1 96M96.5 99C60 97.8 30 99.2 3.2 97.6'/%3E%3C/g%3E%3C/svg%3E") 0 0 / 100% 100%;
-}
-[data-theme="dark"] .card.locked::before { background: var(--cat); }
-
-/* Whiteboard cards: index cards with faint blue rules */
-[data-theme="light"] .card {
-  border-radius: 3px;
-  background-image: repeating-linear-gradient(to bottom, transparent 0 calc(2.4rem - 1px), rgba(90, 130, 180, 0.16) calc(2.4rem - 1px) 2.4rem);
-  background-position: 0 1.6rem;
-  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.12), 0 6px 14px rgba(60, 50, 30, 0.08);
-}
-[data-theme="light"] .card.locked { box-shadow: 0 0 0 2px var(--cat), 0 6px 14px rgba(60, 50, 30, 0.1); }
-
-/* Locked cards get a strip of tape across the top */
+/* Locked cards are taped down, and sit straight */
+.card.locked { rotate: 0deg; }
 .card.locked::after {
   content: "";
   position: absolute;
@@ -234,35 +219,26 @@ svg { width: 1.3em; height: 1.3em; fill: none; stroke: currentColor; stroke-widt
   translate: -50% 0;
   rotate: -3deg;
   background: var(--tape);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.12);
   /* Torn, zigzag ends */
   -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 30' preserveAspectRatio='none'%3E%3Cpath d='M2 0L0 4L3 8L0 12L3 16L0 20L3 24L1 30H99L97 26L100 22L97 18L100 14L97 10L100 6L98 0Z'/%3E%3C/svg%3E") 0 0 / 100% 100%;
           mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 30' preserveAspectRatio='none'%3E%3Cpath d='M2 0L0 4L3 8L0 12L3 16L0 20L3 24L1 30H99L97 26L100 22L97 18L100 14L97 10L100 6L98 0Z'/%3E%3C/svg%3E") 0 0 / 100% 100%;
 }
 
-/* The category name, handwritten, with a colored scribbled underline */
+/* The category name, handwritten on the card's header line */
 .card-label {
   display: flex;
   justify-content: space-between;
-  align-items: flex-start;
+  align-items: flex-end;
   gap: 0.5rem;
   font-family: "Caveat Brush", cursive;
-  color: var(--cat);
   font-size: clamp(1.3rem, 10cqmin, 2.8rem);
   line-height: 1.1;
+  padding-bottom: 0.15em;
+  /* The header line printed across the top of an index card, a darker shade of the card */
+  border-bottom: 2px solid color-mix(in srgb, var(--paper), #000 32%);
 }
-.card-label .name { position: relative; padding-bottom: 0.18em; }
-.card-label .name::after {
-  content: "";
-  position: absolute;
-  left: -0.1em;
-  right: -0.2em;
-  bottom: -0.1em;
-  height: 0.28em;
-  background: var(--cat);
-  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 12' preserveAspectRatio='none'%3E%3Cpath d='M3 8C40 3 80 10 120 6S175 3 197 6' fill='none' stroke='%23000' stroke-width='4' stroke-linecap='round' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E") 0 0 / 100% 100%;
-          mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 12' preserveAspectRatio='none'%3E%3Cpath d='M3 8C40 3 80 10 120 6S175 3 197 6' fill='none' stroke='%23000' stroke-width='4' stroke-linecap='round' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E") 0 0 / 100% 100%;
-}
-.card-label .num { color: var(--muted); font-size: 0.75em; }
+.card-label .num { color: var(--ink-soft); font-size: 0.75em; }
 
 /* The big card text sizes itself to fit the card */
 .card-text {
@@ -292,32 +268,78 @@ svg { width: 1.3em; height: 1.3em; fill: none; stroke: currentColor; stroke-widt
   font-family: "Barlow Condensed", sans-serif;
   font-weight: 600;
   font-size: clamp(0.95rem, 5.5cqmin, 1.4rem);
-  color: var(--muted);
+  color: var(--ink-soft);
 }
-.card-btn:hover { color: var(--text); border-color: var(--line); }
-.card-btn:disabled { opacity: 0.35; cursor: default; }
-.card.locked .lock-btn { color: var(--cat); border-color: var(--cat); }
+.card-btn:hover { color: var(--ink); border-color: rgba(0, 0, 0, 0.25); }
+.card-btn:disabled { opacity: 0.4; cursor: default; }
+.card.locked .lock-btn { color: var(--ink); border-color: var(--ink); }
 
-/* ---------- Card animations (quick, and off for reduced motion) ---------- */
-.card.deal { animation: deal 240ms ease-out both; animation-delay: calc(var(--i, 0) * 25ms); }
-@keyframes deal { from { opacity: 0; transform: translateY(14px) scale(0.97); } }
+/* ---------- Flip: the card turns over from its blank back ---------- */
+/* The back of the card: plain card stock with a small CueCard mark */
+.card::before {
+  content: "CueCard";
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  border-radius: inherit;
+  background: color-mix(in srgb, var(--paper), #000 8%);
+  color: color-mix(in srgb, var(--paper), #000 30%);
+  font-family: "Caveat Brush", cursive;
+  font-size: 12cqmin;
+  opacity: 0;
+  pointer-events: none;
+}
 
-.card.flip { animation: flip 260ms ease-out both; }
-@keyframes flip { from { transform: perspective(900px) rotateY(80deg); opacity: 0.2; } }
+.card.flip { animation: flip 420ms ease-out both; animation-delay: calc(var(--i, 0) * 35ms); }
+.card.flip::before { animation: show-back 420ms linear both; animation-delay: calc(var(--i, 0) * 35ms); }
+
+@keyframes flip {
+  from { transform: perspective(1200px) rotateY(180deg); }
+  to   { transform: perspective(1200px) rotateY(0deg); }
+}
+/* The back shows for the first half of the turn, then the front */
+@keyframes show-back {
+  0%, 49% { opacity: 1; transform: scaleX(-1); }
+  50%, 100% { opacity: 0; }
+}
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }
 
-/* ---------- Bottom bar ---------- */
-.bottombar {
+/* ---------- The tray at the bottom of the board ---------- */
+.tray {
   display: flex;
-  justify-content: center;
-  flex-wrap: wrap;
-  gap: 0.2rem 2rem;
-  padding: 0 1rem 0.5rem 3rem;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  min-height: 3.6rem;
+  margin: 0 -12px;           /* reach across the frame on both sides */
+  padding: 0.2rem 1.6rem 0.4rem;
+  background-color: var(--tray);
+  border-top: 5px solid var(--tray-edge);
+  box-shadow: 0 -4px 10px rgba(0, 0, 0, 0.25);
+  color: var(--tray-text);
 }
-body.is-fullscreen .bottombar { display: none; }
+[data-theme="dark"] .tray { background-image: var(--dust); }
+
+.tray-art { width: auto; height: 3rem; stroke: none; flex: 0 0 auto; }
+.tray-art * { stroke-width: 1; }
+
+.tray-links { display: flex; justify-content: center; flex-wrap: wrap; gap: 0.1rem 2rem; }
+
+.link-btn {
+  background: none;
+  border: 0;
+  padding: 0.1rem 0.2rem;
+  font-family: "Caveat Brush", cursive;
+  font-size: 1.5rem;
+  color: var(--tray-text);
+  opacity: 0.85;
+}
+.link-btn:hover { opacity: 1; text-decoration: underline; text-underline-offset: 5px; }
 
 /* ---------- Settings panel ---------- */
 .scrim { position: fixed; inset: 0; background: rgba(0, 0, 0, 0.35); z-index: 10; }
@@ -331,12 +353,11 @@ body.is-fullscreen .bottombar { display: none; }
   z-index: 11;
   overflow-y: auto;
   background-color: var(--bg);
-  background-image: var(--dust, none);
-  border-left: 2px solid var(--line);
+  background-image: var(--board);
+  border-left: 10px solid var(--frame);
   padding: 1rem 1.4rem 2rem;
   animation: slide 200ms ease-out;
 }
-[data-theme="light"] .panel { background-image: repeating-linear-gradient(to bottom, transparent 0 31px, rgba(90, 130, 180, 0.15) 31px 32px); }
 @keyframes slide { from { transform: translateX(100%); } }
 
 .panel-head { display: flex; justify-content: space-between; align-items: center; }
@@ -367,7 +388,7 @@ body.is-fullscreen .bottombar { display: none; }
 .toggles { display: grid; gap: 0.35rem; }
 .check { display: flex; align-items: center; gap: 0.6rem; font-size: 1.15rem; cursor: pointer; }
 .check input { width: 1.2rem; height: 1.2rem; accent-color: var(--text); }
-.check .swatch { width: 0.9rem; height: 0.9rem; border-radius: 40% 60% 50% 45%; background: var(--cat); }
+.check .swatch { width: 1.1rem; height: 0.8rem; border-radius: 2px; background: var(--paper); box-shadow: 0 1px 2px rgba(0, 0, 0, 0.3); }
 
 .keys p { font-family: "Barlow Condensed", sans-serif; font-weight: 500; color: var(--muted); line-height: 1.9; margin: 0; }
 kbd { border: 1.5px solid var(--line); border-radius: 5px; padding: 0 0.35em; font-family: inherit; color: var(--text); }
@@ -376,14 +397,15 @@ kbd { border: 1.5px solid var(--line); border-radius: 5px; padding: 0 0.35em; fo
 .toast {
   position: fixed;
   left: 50%;
-  bottom: 3.2rem;
+  bottom: 4.6rem;
   transform: translateX(-50%) rotate(-1deg);
-  background: var(--text);
-  color: var(--bg);
+  background: var(--paper-1);
+  color: var(--ink);
   font-family: "Caveat Brush", cursive;
   font-size: 1.6rem;
   padding: 0.3em 1em;
-  border-radius: 255px 15px 225px 15px / 15px 225px 15px 255px;
+  border-radius: 3px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
   opacity: 0;
   pointer-events: none;
   transition: opacity 150ms;
@@ -393,11 +415,14 @@ kbd { border: 1.5px solid var(--line); border-radius: 5px; padding: 0 0.35em; fo
 
 /* ---------- Small screens (phones) ---------- */
 @media (max-width: 700px) {
-  body { overflow: auto; }
+  body { overflow: auto; border-width: 6px; border-bottom: 0; }
   .topbar { padding: 0.6rem 0.8rem; }
-  .btn.primary { font-size: 1rem; padding: 0.45em 0.8em; white-space: nowrap; }
+  .btn.primary { font-size: 1rem; padding: 0.45em 0.8em; }
   .deck-name { font-size: 1.2rem; }
-  .hand { grid-template-columns: 1fr; grid-template-rows: none; grid-auto-rows: 34vh; padding-left: 1rem; }
+  .hand { grid-template-columns: 1fr; grid-template-rows: none; grid-auto-rows: 34vh; }
   .card { grid-column: auto / span 1 !important; }
-  [data-theme="light"] { --page: repeating-linear-gradient(to bottom, transparent 0 31px, rgba(90, 130, 180, 0.15) 31px 32px); }
+  .tray { position: sticky; bottom: 0; margin: 0 -6px; padding: 0.3rem 0.6rem; }
+  .tray-art { display: none; }
+  .tray-links { gap: 0.1rem 1rem; }
+  .link-btn { font-size: 1.25rem; }
 }
