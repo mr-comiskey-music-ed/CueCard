@@ -91,9 +91,6 @@ button:focus-visible { outline: 3px solid currentColor; outline-offset: 2px; }
 
 svg { width: 1.3em; height: 1.3em; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
 
-[data-theme="dark"] .marker-only,
-[data-theme="light"] .chalk-only { display: none; }
-
 /* ---------- Top bar (written on the board) ---------- */
 .topbar {
   display: flex;
@@ -313,7 +310,7 @@ svg { width: 1.3em; height: 1.3em; fill: none; stroke: currentColor; stroke-widt
 .tray {
   display: flex;
   align-items: center;
-  justify-content: space-between;
+  justify-content: center;
   gap: 1rem;
   min-height: 3.6rem;
   margin: 0 -12px;           /* reach across the frame on both sides */
@@ -324,9 +321,6 @@ svg { width: 1.3em; height: 1.3em; fill: none; stroke: currentColor; stroke-widt
   color: var(--tray-text);
 }
 [data-theme="dark"] .tray { background-image: var(--dust); }
-
-.tray-art { width: auto; height: 3rem; stroke: none; flex: 0 0 auto; }
-.tray-art * { stroke-width: 1; }
 
 .tray-links { display: flex; justify-content: center; flex-wrap: wrap; gap: 0.1rem 2rem; }
 
@@ -422,7 +416,6 @@ kbd { border: 1.5px solid var(--line); border-radius: 5px; padding: 0 0.35em; fo
   .hand { grid-template-columns: 1fr; grid-template-rows: none; grid-auto-rows: 34vh; }
   .card { grid-column: auto / span 1 !important; }
   .tray { position: sticky; bottom: 0; margin: 0 -6px; padding: 0.3rem 0.6rem; }
-  .tray-art { display: none; }
   .tray-links { gap: 0.1rem 1rem; }
   .link-btn { font-size: 1.25rem; }
 }
