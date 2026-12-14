@@ -1,0 +1,539 @@
+{
+  "categories": {
+    "format": { "name": "Format" },
+    "source": { "name": "Source material" },
+    "technique": { "name": "Required technique" },
+    "audience": { "name": "Scenario or audience" },
+    "pov": { "name": "Point of view" },
+
+    "topic": {
+      "name": "Topic",
+      "cards": [
+        "A sandwich with big dreams",
+        "Your phone at 1% battery",
+        "The last slice of pizza",
+        "A pigeon who thinks it's a hawk",
+        "Monday morning",
+        "The lost sock's big adventure",
+        "A haunted vending machine",
+        "Your dog's secret life",
+        "A fire drill in the middle of a test",
+        "A snow day that never ends",
+        "A houseplant that wants more sun",
+        "Brain freeze",
+        "A substitute teacher from the future",
+        "Running for the bus",
+        "The Chicago winter that won't quit",
+        "A superhero with a useless power",
+        "What your shoes think of you",
+        "Waiting for the microwave",
+        "The world's slowest race",
+        "An alien's first day at school",
+        "A dragon who is afraid of the dark",
+        "Losing your keys (again)",
+        "Breakfast for dinner",
+        "A robot learning to dance",
+        "A goldfish with a big secret",
+        "Getting the hiccups during a solo",
+        "The first day of summer",
+        "A really bad haircut",
+        "The group project where you did everything",
+        "A raccoon running a restaurant"
+      ]
+    },
+
+    "feel": {
+      "name": "Feel / Tempo",
+      "cards": [
+        "Slow and heavy, 70 BPM",
+        "Bouncy, 100 BPM",
+        "Fast and frantic, 160 BPM",
+        "Lazy Sunday, 85 BPM",
+        "Marching band energy, 120 BPM",
+        "Half-time feel",
+        "Swing it",
+        "Waltz (3/4 time)",
+        "Dreamy and floating, no clear beat",
+        "Angry, but quiet",
+        "Happy music, sad lyrics",
+        "Sad music, happy lyrics",
+        "Driving on Lake Shore Drive at night",
+        "Sunrise",
+        "Nervous energy",
+        "Victory lap",
+        "Spooky, but cute",
+        "6/8 time, like a rocking boat",
+        "Starts slow, ends fast",
+        "Calm on the outside, chaos underneath"
+      ]
+    },
+
+    "chords": {
+      "name": "Chords",
+      "cards": [
+        "I–V–vi–IV",
+        "vi–IV–I–V",
+        "I–vi–IV–V",
+        "ii–V–I",
+        "Only two chords",
+        "One chord the whole time",
+        "i–VII–VI–VII (minor)",
+        "I–IV, back and forth",
+        "i–iv–v (all minor)",
+        "I–♭VII–IV",
+        "12-bar blues",
+        "Only minor chords",
+        "Start on the IV chord",
+        "Every chord lasts two bars",
+        "A new chord on every beat in the chorus",
+        "Pick any three chords in the key of G",
+        "Use one chord that doesn't \"belong\"",
+        "I–iii–IV–V",
+        "vi–V–IV–V",
+        "Power chords only"
+      ]
+    },
+
+    "melody": {
+      "name": "Melody rule",
+      "cards": [
+        "Only two notes in the hook",
+        "The hook starts on the highest note",
+        "Every phrase ends going down",
+        "Every phrase ends going up",
+        "Use one big leap (an octave)",
+        "Only step-by-step motion in the verse",
+        "Repeat one 3-note idea at least four times",
+        "Start the melody off the beat",
+        "Use only five notes (a pentatonic scale)",
+        "The chorus sits higher than the verse",
+        "Melody first, chords second",
+        "Clap the rhythm first, then add pitches",
+        "Long notes in the chorus, short notes in the verse",
+        "Hold one note for a whole bar",
+        "Use call and response",
+        "The verse melody uses five notes or fewer",
+        "Put a rest right before the hook",
+        "Borrow the rhythm of a nursery rhyme",
+        "Sing it in a whisper, then build from there",
+        "The hook repeats, but the last note changes"
+      ]
+    },
+
+    "lyric": {
+      "name": "Lyric rule",
+      "cards": [
+        "Start with the chorus",
+        "Write it as a text message",
+        "The title is the first line",
+        "No word longer than two syllables",
+        "Tell it from the point of view of an object",
+        "Every verse is a different time of day",
+        "The hook is a question",
+        "Include a color, a smell, and a sound",
+        "Write it as a letter to your future self",
+        "Rhyme only in the chorus",
+        "No rhymes at all",
+        "Name a real Chicago place",
+        "Start every line of the verse with the same word",
+        "Write it as a list",
+        "The last line changes the meaning of the song",
+        "Only one-syllable words in the hook",
+        "Write it as a conversation between two people",
+        "Everything is \"you\"",
+        "Include a word you made up",
+        "Use one line in another language you know"
+      ]
+    },
+
+    "production": {
+      "name": "Production rule",
+      "cards": [
+        "Everything comes from one sample",
+        "No drums for the first 8 bars",
+        "Only four tracks",
+        "No kick drum",
+        "Record one sound on your phone and build around it",
+        "Everything in mono until the chorus",
+        "Make a drum kit from your mouth",
+        "Use at least one reversed sound",
+        "Filter the whole intro",
+        "The bass is the lead",
+        "No quantizing",
+        "Stock plugins only",
+        "Detune one instrument on purpose",
+        "Use silence as an instrument",
+        "Drop everything but one sound for four bars",
+        "Add vinyl crackle or room noise",
+        "Make it sound like it's coming from another room",
+        "Pitch a vocal up or down an octave",
+        "Build the beat in under 10 minutes",
+        "No presets"
+      ]
+    },
+
+    "visual": {
+      "name": "Visual",
+      "cards": [
+        "🌧️ 🚲 🍕",
+        "🌙 🐙 🎈",
+        "🔥 🧊 🎸",
+        "🐢 🚀 🏁",
+        "🌵 🎩 🐸",
+        "🍩 👽 📻",
+        "🌊 🏰 🦀",
+        "🕰️ 🦉 🍂",
+        "🚕 🌆 🎷",
+        "🐝 🌻 ☀️",
+        "🛸 🐄 🌾",
+        "❄️ 🧣 ☕",
+        "🦖 🎂 🎉",
+        "🧸 🌧️ 🏠",
+        "🏀 🔔 🍿",
+        "🐧 🎤 🧊",
+        "🌋 🍳 🦕",
+        "📼 💔 🎧",
+        "🚂 🌌 ⭐",
+        "🐌 🏆 🎺"
+      ]
+    },
+
+    "scenario": {
+      "name": "Scenario",
+      "cards": [
+        "Theme song for a villain",
+        "30-second jingle for a fake cereal",
+        "Music for the sad part of a cartoon",
+        "Write for hire: a song in the style of an artist with at least two albums",
+        "Write a song for a classmate to sing",
+        "Walk-out music for a game show host",
+        "Opening credits for a sitcom about a family of raccoons",
+        "Background music for a cooking show",
+        "A video game boss battle",
+        "The ice cream truck's new song",
+        "Hold music for a pizza place",
+        "A lullaby for a robot",
+        "Hype song for a pep rally",
+        "A commercial for a product that doesn't exist",
+        "A breakup song for your old phone",
+        "A national anthem for a made-up country",
+        "A nature documentary about squirrels",
+        "A song your little cousin would sing all day",
+        "End credits for a movie about your week",
+        "A 15-second song for a short video"
+      ]
+    },
+
+    "wildcard": {
+      "name": "Wild Card",
+      "cards": [
+        "Use a sound you recorded today",
+        "Add a key change before the last chorus",
+        "Write a bridge that sounds like a different song",
+        "Include two seconds of total silence",
+        "Use an instrument you've never played",
+        "End on a question",
+        "Swap one part with a classmate",
+        "15 minutes: your first idea wins",
+        "The intro is the hook",
+        "No chorus",
+        "Something unexpected happens at the halfway point",
+        "Use a time signature other than 4/4",
+        "Title it first, then write it",
+        "Whatever you write first stays in",
+        "One section in a totally different genre",
+        "Say, sing, or chop the sound of your own name",
+        "Add a sound effect that tells part of the story",
+        "End with the first line",
+        "Whisper one part",
+        "Make it loop forever"
+      ]
+    }
+  },
+
+  "decks": [
+    {
+      "id": "project",
+      "name": "Project",
+      "group": "Class decks",
+      "about": "Draw the shape of your end-of-unit project. Lock what you like, reroll the rest, and the final roll is your starting brief.",
+      "categories": ["format", "source", "technique", "audience", "wildcard"],
+      "cards": {
+        "format": [
+          "A beat",
+          "A song with vocals",
+          "A sound piece (no beat, no song form)",
+          "A remix of a song you didn't make",
+          "A 60-second film or game cue",
+          "A podcast intro and outro",
+          "A soundscape of a place",
+          "A cover that changes the genre",
+          "A two-part piece: before and after",
+          "A loop-based track built to perform live",
+          "A radio ad or jingle",
+          "A mashup of two songs"
+        ],
+        "source": [
+          "One sample: everything comes from it",
+          "Found sounds recorded at school",
+          "Found sounds recorded at home",
+          "A live recording of a real instrument",
+          "Your own voice, and only your voice",
+          "Sounds from a kitchen",
+          "A public-domain recording (an old record, a speech, or a field recording)",
+          "Only the stock instruments in your DAW",
+          "A recording of a classmate playing or singing",
+          "One synth patch you design from scratch",
+          "Body percussion: claps, snaps, stomps, and taps",
+          "A field recording from outside (traffic, weather, or birds)",
+          "A drum loop you record yourself, then chop",
+          "Objects from your backpack"
+        ],
+        "technique": [
+          "Sidechain compression",
+          "Automation (volume, pan, or filter) that changes the mood",
+          "EQ carving so two parts don't fight",
+          "Reverse reverb or a reversed sound",
+          "Resampling: bounce it, then mangle it",
+          "Chop and rearrange a sample",
+          "A filter-sweep build-up",
+          "Panning that moves",
+          "Layer three sounds into one",
+          "Pitch-shift a vocal or sample",
+          "A tempo change or a key change",
+          "Parallel compression on drums",
+          "A build and a drop",
+          "Delay throws on one word or hit",
+          "Time-stretch one sound to four times its length",
+          "Record one source with two different mic placements"
+        ],
+        "audience": [
+          "Theme song for a villain",
+          "30-second jingle for a fake cereal",
+          "Music for the sad part of a cartoon",
+          "Write for hire: a song in the style of an artist with at least two albums",
+          "Write a song for a classmate to sing",
+          "Walk-out music for a pro wrestler",
+          "Background music for a cooking show",
+          "A video game level set underwater",
+          "Hold music for a very busy dentist's office",
+          "A lullaby for a robot",
+          "Intro music for a podcast about weird history",
+          "A nature documentary about pigeons",
+          "A theme song for your CTA train line",
+          "Audience: your grandparents",
+          "Audience: a room full of kindergartners",
+          "Audience: someone who has never heard your genre",
+          "Music for a museum gallery"
+        ],
+        "wildcard": [
+          "Include one sound you recorded on your phone",
+          "The piece has at least two seconds of silence",
+          "Title it before you start, then live up to the title",
+          "Use an instrument you have never used before",
+          "Something big happens at exactly the halfway point",
+          "The last 10 seconds surprise the listener",
+          "Trade one element with a classmate",
+          "Use a time signature other than 4/4",
+          "No presets: tweak every sound you use",
+          "Hide a secret sound and see if anyone finds it",
+          "Finish version 1 in one class period, then revise it",
+          "Eight tracks, maximum",
+          "One element is completely out of place, on purpose",
+          "It loops seamlessly"
+        ]
+      }
+    },
+
+    {
+      "id": "songwriting",
+      "name": "Songwriting",
+      "group": "Class decks",
+      "about": "A quick songwriting sketch. Lock what you like, reroll the rest, and start writing.",
+      "categories": ["topic", "feel", "chords", "melody", "lyric", "visual", "scenario", "wildcard"]
+    },
+
+    {
+      "id": "production",
+      "name": "Music Production",
+      "group": "Class decks",
+      "about": "A quick beat or track sketch. Commit to the first idea and keep moving.",
+      "categories": ["feel", "chords", "production", "visual", "scenario", "wildcard"]
+    },
+
+    {
+      "id": "engineering",
+      "name": "Sound Engineering",
+      "group": "Class decks",
+      "about": "A recording or mixing challenge. Draw the session, then make it sound good.",
+      "categories": ["production", "scenario", "feel", "wildcard"],
+      "cards": {
+        "production": [
+          "Record everything with one mic",
+          "Mix in mono first, then pan",
+          "No more than three plugins per track",
+          "Record in the loudest room you can find, then clean it up",
+          "Use the room: record from far away",
+          "Close-mic everything",
+          "Record one source with two mics and blend them",
+          "Make the vocal sit in the mix with EQ only",
+          "Mix at a quiet volume the whole time",
+          "No reverb plugins: use a real space",
+          "Every track gets a high-pass filter, and you have to justify any that don't",
+          "Match the loudness of a reference track",
+          "Fix a bad recording without re-recording it",
+          "Record a whole take with no edits",
+          "Make a mix that sounds good on a phone speaker"
+        ],
+        "scenario": [
+          "A podcast interview in a noisy hallway",
+          "A voice-over for a movie trailer",
+          "A live band in the band room",
+          "A radio drama scene with sound effects",
+          "A sports announcer call for a made-up game",
+          "Foley for a 20-second cartoon clip",
+          "An audiobook page read by a classmate",
+          "Morning announcements, but make them epic",
+          "An acoustic guitar and vocal",
+          "A drum kit with only three mics",
+          "A choir of one (stack your own voice)",
+          "A phone call in a movie scene",
+          "A sound effect for a door that leads to another world",
+          "A news report from the year 3000"
+        ],
+        "wildcard": [
+          "Use a mic in a way it wasn't designed for",
+          "Include one sound recorded on a phone",
+          "One track must be recorded outside",
+          "Trade sessions with a classmate and mix theirs",
+          "Make it sound old, like a 1950s radio",
+          "Make it sound like it's underwater",
+          "One sound must move from left to right",
+          "Bounce a rough mix in the first 15 minutes",
+          "No solo button",
+          "Write down every change you make, then undo your least favorite one"
+        ]
+      }
+    },
+
+    {
+      "id": "spiral-hook",
+      "name": "Hook",
+      "group": "Songwriting spirals",
+      "about": "Spiral: the hook. Write the part everyone remembers first.",
+      "categories": ["topic", "feel", "chords", "melody", "lyric"],
+      "cards": {
+        "melody": [
+          "Only two notes in the hook",
+          "The hook starts on the highest note",
+          "Repeat the hook three times in a row",
+          "The hook starts off the beat",
+          "Put a rest right before the hook",
+          "The hook is the shortest phrase in the song",
+          "Use one big leap in the hook",
+          "The hook repeats, but the last note changes",
+          "Rhythm first: clap the hook, then add pitches",
+          "The hook stays on one note, and the chords move underneath"
+        ],
+        "lyric": [
+          "The hook is the title",
+          "The hook is a question",
+          "The hook is three words or fewer",
+          "The hook is something people say every day",
+          "The hook repeats one word",
+          "The hook means something different the second time",
+          "The hook is an instruction: tell someone to do something",
+          "The hook has a number in it",
+          "The hook has no words: hum, whistle, or \"oh\"",
+          "The hook rhymes with itself"
+        ]
+      }
+    },
+
+    {
+      "id": "spiral-kids",
+      "name": "Children's Song",
+      "group": "Songwriting spirals",
+      "about": "Spiral: the children's song. Simple, singable, and fun to repeat.",
+      "categories": ["topic", "feel", "melody", "lyric", "scenario"],
+      "cards": {
+        "topic": [
+          "A dinosaur's birthday party",
+          "Brushing your teeth",
+          "A frog who can't jump",
+          "The moon going to bed",
+          "Rain boots",
+          "A bus full of animals",
+          "Sharing your snack",
+          "A very hungry snowman",
+          "Counting stars",
+          "The color green",
+          "A bear who lost his hat",
+          "Five little pancakes"
+        ],
+        "melody": [
+          "Five notes or fewer",
+          "Call and response, so kids can sing back",
+          "Every line uses the same rhythm",
+          "The melody goes up when the words go up",
+          "Repeat the first line exactly at the end",
+          "Kids can learn the chorus after hearing it once"
+        ],
+        "lyric": [
+          "Count up or count down",
+          "Add actions: clap, jump, or spin",
+          "Teach one fact",
+          "Every verse adds one new animal",
+          "Use animal sounds",
+          "Every verse has a blank the kids fill in",
+          "Use a lot of rhymes",
+          "Leave out one word at the end for kids to shout"
+        ],
+        "scenario": [
+          "Clean-up time",
+          "A song to help a kid fall asleep",
+          "A song for the first day of preschool",
+          "A rainy day indoors",
+          "A song for a long car ride",
+          "Lining up at the door",
+          "Learning the days of the week",
+          "Saying goodbye at the end of the day"
+        ]
+      }
+    },
+
+    {
+      "id": "spiral-story",
+      "name": "Story and Point of View",
+      "group": "Songwriting spirals",
+      "about": "Spiral: story and point of view. Who is telling this story, and what happens?",
+      "categories": ["topic", "pov", "lyric", "scenario", "feel"],
+      "cards": {
+        "pov": [
+          "First person: \"I\"",
+          "Second person: \"you\"",
+          "Third person: \"she,\" \"he,\" or \"they\"",
+          "An object in the room",
+          "The villain",
+          "A pet",
+          "You, 10 years from now",
+          "The person who wasn't invited",
+          "A narrator who knows everything",
+          "Switch the point of view every verse"
+        ],
+        "lyric": [
+          "Each verse moves the story forward in time",
+          "Start in the middle of the action",
+          "The chorus means something different each time",
+          "Show, don't tell: no feeling words",
+          "End with a twist",
+          "Include a real place and a time of day",
+          "Put dialogue in verse 2",
+          "The story happens in one minute of real time",
+          "Tell the story backward",
+          "Leave out the most important part, and let the listener guess"
+        ]
+      }
+    }
+  ]
+}

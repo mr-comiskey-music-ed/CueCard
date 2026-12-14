@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>CueCard</title>
+  <meta name="description" content="Random creative prompt and constraint cards for songwriting, music production, and sound engineering.">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="preload" href="fonts/barlow-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="style.css">
+  <script>
+    // Apply the saved theme right away so the page doesn't flash the wrong colors.
+    try { var t = localStorage.getItem('cuecard-theme'); if (t) document.documentElement.dataset.theme = t; } catch (e) {}
+  </script>
+  <script src="app.js" defer></script>
+</head>
+<body>
+
+  <!-- Top bar: title, deck name, timer, and the main buttons -->
+  <header class="topbar">
+    <div class="brand">
+      <h1 class="title">CueCard</h1>
+      <button class="deck-name" id="deckName" type="button" title="Change deck">Project</button>
+    </div>
+
+    <div class="timer" id="timer">
+      <button class="timer-display" id="timerToggle" type="button" title="Start or pause the timer (T)">5:00</button>
+      <button class="icon-btn small" id="timerReset" type="button" title="Reset the timer" aria-label="Reset the timer">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.3-5.6M4 4v4h4" /></svg>
+      </button>
+    </div>
+
+    <div class="actions">
+      <button class="btn primary" id="rerollAll" type="button" title="Reroll every unlocked card (Space)">Reroll unlocked</button>
+      <button class="icon-btn" id="menuBtn" type="button" title="Settings" aria-label="Open settings" aria-controls="panel" aria-expanded="false">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" /></svg>
+      </button>
+    </div>
+  </header>
+
+  <!-- The cards get drawn in here by app.js -->
+  <main class="hand" id="hand" aria-live="polite"></main>
+
+  <!-- Bottom bar: sharing and full screen -->
+  <footer class="bottombar">
+    <button class="link-btn" id="copyText" type="button">Copy as text</button>
+    <button class="link-btn" id="copyLink" type="button">Share link</button>
+    <button class="link-btn" id="saveImage" type="button">Save as image</button>
+    <button class="link-btn" id="fullscreen" type="button" title="Full screen (F)">Full screen</button>
+  </footer>
+
+  <!-- Slide-out settings panel -->
+  <div class="scrim" id="scrim" hidden></div>
+  <aside class="panel" id="panel" aria-label="Settings" hidden>
+    <div class="panel-head">
+      <h2>Settings</h2>
+      <button class="icon-btn" id="panelClose" type="button" aria-label="Close settings">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>
+      </button>
+    </div>
+
+    <section>
+      <h3>Deck</h3>
+      <div id="deckList"></div>
+      <p class="about" id="deckAbout"></p>
+    </section>
+
+    <section>
+      <h3>Categories</h3>
+      <div class="toggles" id="categoryList"></div>
+    </section>
+
+    <section>
+      <h3>Timer length</h3>
+      <div class="chips" id="timerChips"></div>
+      <label class="check"><input type="checkbox" id="chime"> Chime at pencils down</label>
+    </section>
+
+    <section>
+      <h3>Theme</h3>
+      <div class="chips">
+        <button class="chip" type="button" data-theme-choice="dark">Chalkboard</button>
+        <button class="chip" type="button" data-theme-choice="light">Whiteboard</button>
+      </div>
+    </section>
+
+    <section class="keys">
+      <h3>Keyboard</h3>
+      <p><kbd>Space</kbd> reroll unlocked &nbsp; <kbd>T</kbd> timer &nbsp; <kbd>F</kbd> full screen &nbsp; <kbd>1</kbd>–<kbd>9</kbd> lock a card</p>
+    </section>
+  </aside>
+
+  <!-- "Pencils down" moment when the timer runs out -->
+  <div class="pencils" id="pencils" hidden>
+    <p>Pencils down.</p>
+    <button class="btn" id="pencilsClose" type="button">Back to the cards</button>
+  </div>
+
+  <!-- Small pop-up message, like "Link copied" -->
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+</body>
+</html>
