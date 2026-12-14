@@ -93,7 +93,7 @@ Then go to http://localhost:8000.
 
 - **Barlow** (Bold): the card prompts, so they're readable from the back of the room.
 - **Barlow Condensed:** buttons and small settings text.
-- **Caveat Brush:** handwritten category labels, deck name, and notes.
+- **Special Elite:** the typewriter look on card titles, the deck name, and the tags on the tray.
 - **Cabin Sketch** (chalkboard) and **Permanent Marker** (whiteboard): the CueCard title. These two files are trimmed to only the letters in "CueCard" so they stay tiny. If you ever want to use them for other words, download the full font again.
 
-Licenses are in the `fonts` folder (SIL Open Font License, plus Apache 2.0 for Permanent Marker).
+Licenses are in the `fonts` folder (SIL Open Font License, plus Apache 2.0 for Permanent Marker and Special Elite).

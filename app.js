@@ -463,7 +463,7 @@ async function saveImage() {
 
   const dark = document.documentElement.dataset.theme !== 'light';
   const titleFont = dark ? '"Chalk Title"' : '"Marker Title"';
-  await Promise.all([document.fonts.load(`80px ${titleFont}`, 'CueCard'), document.fonts.load('40px "Caveat Brush"')]);
+  await Promise.all([document.fonts.load(`80px ${titleFont}`, 'CueCard'), document.fonts.load('40px "Special Elite"')]);
 
   // Background: the board, with its frame around the edge
   ctx.fillStyle = color('--bg');
@@ -479,7 +479,7 @@ async function saveImage() {
   ctx.fillText('CueCard', PAD, 115);
   const titleWidth = ctx.measureText('CueCard').width;
   ctx.fillStyle = color('--muted');
-  ctx.font = '52px "Caveat Brush"';
+  ctx.font = '44px "Special Elite"';
   ctx.fillText(getDeck().name, PAD + titleWidth + 30, 112);
 
   // Cards
@@ -516,7 +516,7 @@ async function saveImage() {
 
     // Category label, handwritten on the card's header line
     ctx.fillStyle = color('--ink');
-    ctx.font = '50px "Caveat Brush"';
+    ctx.font = '40px "Special Elite"';
     ctx.fillText(card.name, x + 30, y + 68);
     ctx.fillStyle = 'rgba(0, 0, 0, 0.28)';
     ctx.fillRect(x, y + 86, cw, 3);
