@@ -70,13 +70,30 @@ function cardsFor(catId, deck = getDeck()) {
   return categoryInfo(catId).cards || [];
 }
 
-// Pick a random card number, trying not to repeat the current one
+// No repeats: a card can't come back until at least this many other
+// cards from its category have been drawn. (Small categories use a
+// shorter wait, so there is always something new to draw.)
+const NO_REPEAT = 10;
+const recent = {};  // "deck:category" -> card numbers drawn lately, oldest first
+
+// Note that a card was shown, so it sits out the next few draws
+function remember(catId, n) {
+  const key = `${state.deckId}:${catId}`;
+  const list = (recent[key] || []).filter((x) => x !== n);
+  list.push(n);
+  recent[key] = list.slice(-NO_REPEAT);
+}
+
+// Pick a random card number that hasn't shown up lately
 function drawIndex(catId) {
   const list = cardsFor(catId);
   if (list.length === 0) return -1;
-  if (list.length === 1) return 0;
-  let pick;
-  do { pick = Math.floor(Math.random() * list.length); } while (pick === state.hand[catId]);
+  const wait = Math.min(NO_REPEAT, list.length - 1);
+  const lately = (recent[`${state.deckId}:${catId}`] || []).slice(-wait);
+  const choices = list.map((_, i) => i).filter((i) => !lately.includes(i) && i !== state.hand[catId]);
+  const pool = choices.length ? choices : list.map((_, i) => i);
+  const pick = pool[Math.floor(Math.random() * pool.length)];
+  remember(catId, pick);
   return pick;
 }
 
@@ -167,7 +184,12 @@ function readURL(query) {
   state.active.forEach((catId) => {
     const n = fromLink[catId];
     // If the card list changed and that card number is gone, draw a new one
-    state.hand[catId] = n >= 0 && n < cardsFor(catId).length ? n : drawIndex(catId);
+    if (n >= 0 && n < cardsFor(catId).length) {
+      state.hand[catId] = n;
+      remember(catId, n);
+    } else {
+      state.hand[catId] = drawIndex(catId);
+    }
   });
   (params.get('lock') || '').split(',').forEach((catId) => {
     if (state.active.includes(catId)) state.locked.add(catId);
