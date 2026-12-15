@@ -56,7 +56,7 @@ Each category can be turned on or off.
 
 The creative, "play, not drill" apps, separate from the Lab apps. **The rule for every choice: naturalistic, not kitschy.** The materials and light look real; the type and buttons stay plain.
 
-**WordPlay still has the old chalkboard and whiteboard look and needs to be updated to match this one.**
+**Shared with WordPlay:** both apps use this look. Keep them matching when either one changes.
 
 - **Projector first.** Huge text readable from the back of the room, few controls on screen, and settings tucked into a slide-out side panel. Chromebooks (1366 x 768) get the same view at a smaller size.
 - **The wall:** a fabric photo covers the whole page (`textures/fabric-dark.jpg` or `textures/fabric-light.jpg`; only the current theme's photo loads). No frames, trays, chalk dust, smudges, or marker ghosting.
