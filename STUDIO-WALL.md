@@ -79,13 +79,13 @@ The rule for every choice: **naturalistic, not kitschy.** The materials and ligh
 - **Settings panel:** a flat surface, at most 400px wide, sliding in and out from the right over a 35% black scrim. Heading "Settings," section headings in Condensed 700 muted. Choices are chips (outlined, filled when on). On/off settings are plain checkboxes. Theme, then Keyboard, are the last two sections.
 - **Pop-up message:** main button colors, Condensed 600 at 1.3rem, centered near the bottom, fades in 150ms, stays 2.2 seconds.
 - **Pin (CueCard):** a round metal pin in the band of a locked card, with a flatter shadow.
-- **Mode tabs (WordPlay):** three strips centered in the top bar, each in its mode's band color with the card shadow. The current mode is in full color, bold, underlined, and sits 3px lower; the others are gray and faded until you point at them.
+- **Mode tabs (WordPlay):** three strips centered in the top bar, each in its mode's band color. The current mode is in full color with the card shadow; the others are gray, faded, and flat until you point at them. No underline.
 - **Inputs on the wall (WordPlay):** paper-colored with a small inset shadow.
 
 ### Motion
 
 - Cards **deal in by flipping over from a plain paper back** (420ms, ease-out). CueCard staggers cards by 35ms.
-- **Opening a WordPlay mode** is the one longer move: the picked card or tab grows into a paper card that fills the space under the tabs (450ms), then fades to show the mode (350ms). Mr. Comiskey asked for this slower, fuller reveal.
+- **Opening a WordPlay mode** is the one longer move: the new mode's own cards fly in from the picked start card or tab, flipping over from their paper back on the way (600ms each, 90ms apart when there are two or three cards). On the start screen the other cards fade out first (150ms). Mr. Comiskey asked for this slower reveal into the real cards.
 - A card that is itself a button may lift 3px on hover.
 - Panel slides 200ms; messages fade 150ms. Everything else stays under half a second.
 - All animation turns off for people who prefer reduced motion.
@@ -136,7 +136,7 @@ A prompt is a constraint plus permission: one concrete thing to do, then out of 
 - **Deal, keep, redraw:** new content flips in; keep what you like, redraw the rest.
 - **Save as image:** a PNG drawn in the browser, 1920 wide (CueCard 1920 x 1080; WordPlay at least 1080 tall, taller for long boards), with the app title and deck or mode name across the top, the fabric wall, paper cards, and bands. Nothing is uploaded.
 - **Theme toggle** "Dark" and "Light," saved as `<app>-theme`, applied before the page draws.
-- **Keyboard:** Space does the main action (CueCard rerolls; WordPlay plays or pauses the beat), F full screen, Escape closes Settings. Listed in Settings.
+- **Keyboard:** Space does the main action (CueCard rerolls; WordPlay plays or pauses the beat), F full screen, Escape closes Settings. WordPlay also uses the left and right arrows to skip the beat 5 seconds back or ahead. Listed in Settings.
 - **Timers** are optional and start Off (WordPlay only; CueCard has none by request).
 - **Visible keyboard focus** on everything (3px outline in the current text color).
 - **Phones are a nice-to-have:** under 700px wide, cards stack and the page scrolls.
