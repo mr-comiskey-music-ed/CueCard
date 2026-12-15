@@ -21,7 +21,7 @@
   --paper: #f3f0e8;
   --ink: #22262a;          /* card text */
   --ink-soft: #454b50;     /* Lock and Reroll labels */
-  --ink-faint: #7a7f83;    /* lighter text on paper (WordPlay's near rhymes) */
+  --ink-faint: #5f6468;    /* lighter text on paper (WordPlay's near rhymes) */
   --ink-line: rgba(34, 38, 42, 0.35); /* outlines drawn on paper */
 
   /* Category bands, in deck order (app.js picks slot 1 to 6) */
@@ -93,7 +93,16 @@ body {
 }
 
 button { font: inherit; color: inherit; cursor: pointer; }
-button:focus-visible { outline: 3px solid currentColor; outline-offset: 2px; }
+/* Keyboard focus: a 3px outline in the text color of whatever surface the
+   button sits on (the wall, a paper card, or the settings panel), so it
+   always shows up. */
+body { --focus: var(--text); }
+.card { --focus: var(--ink); }
+.panel, .deck-menu { --focus: var(--panel-text); }
+button:focus-visible, input:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+
+/* Text only screen readers hear */
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
 svg { width: 1em; height: 1em; flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 
@@ -136,6 +145,23 @@ svg { width: 1em; height: 1em; flex: none; fill: none; stroke: currentColor; str
   text-underline-offset: 0.21em;
 }
 .deck-name:hover { color: var(--text); }
+
+/* The deck menu drops down from the deck name, in the settings panel's colors */
+.deck-picker { position: relative; min-width: 0; }
+.deck-menu {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 0;
+  z-index: 12;
+  width: min(380px, 88vw);
+  padding: 0.3rem 1rem 1rem;
+  border-radius: 5px;
+  background: var(--panel);
+  color: var(--panel-text);
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.25), 0 10px 28px rgba(0, 0, 0, 0.3);
+}
+.deck-menu .group-name { margin: 0.8rem 0 0.3rem; font-family: "Barlow Condensed", sans-serif; font-weight: 500; color: var(--panel-muted); }
+.deck-menu .about { color: var(--panel-muted); font-family: "Barlow Condensed", sans-serif; font-weight: 500; font-size: 1.05rem; margin: 0.8rem 0 0; text-wrap: pretty; }
 
 .actions { display: flex; align-items: center; gap: 10px; }
 
@@ -276,18 +302,21 @@ svg { width: 1em; height: 1em; flex: none; fill: none; stroke: currentColor; str
   color: var(--ink-soft);
 }
 .card-btn:hover { color: var(--ink); background: rgba(0, 0, 0, 0.06); }
+.btn-face { display: inline-flex; align-items: center; gap: 0.33em; }
 
 /* ---------- Locked cards: pinned to the wall ---------- */
 .card.locked { box-shadow: var(--shadow-locked); }
 .card.locked .reroll-btn { display: none; }
-.card.locked .lock-btn {
+/* The button stays 44px tall (easy to tap); the dark part is the pill inside it */
+.card.locked .lock-btn { padding: 0; background: transparent; }
+.card.locked .lock-btn .btn-face {
   min-height: 34px;
   padding: 0 14px 0 10px;
+  border-radius: 4px;
   background: #22262a;
   color: #ffffff;
 }
-.card.locked .lock-btn:hover { background: #33383c; }
-.card.locked .lock-btn:focus-visible { outline-color: #22262a; }
+.card.locked .lock-btn:hover .btn-face { background: #33383c; }
 
 /* The round metal pin. It sits in the middle of the band, or near the
    right end if the category name would run into it (app.js decides). */
@@ -301,9 +330,24 @@ svg { width: 1em; height: 1em; flex: none; fill: none; stroke: currentColor; str
   font-size: clamp(0.95rem, min(5.4cqi, 9cqb), 2.2rem); /* same as the band */
   pointer-events: none;
 }
-.card.pin-right .pin { left: auto; right: 0.2em; }
+.pins-right .pin { left: auto; right: 0.2em; }
 /* Leave room so a very long name stops before the pin */
-.card.pin-right .card-label { padding-right: 2.9em; }
+.pins-right .card.locked .card-label { padding-right: 2.9em; }
+
+/* ---------- Full screen: more room for the words ----------
+   The Lock and Reroll buttons float over the bottom of the card and only
+   show when you point at the card (or Tab to it). Locked cards keep their
+   pin, and the 1 to 9 keys still lock cards. */
+:root:fullscreen .card-actions {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  opacity: 0;
+  transition: opacity 150ms;
+}
+:root:fullscreen .card:hover .card-actions,
+:root:fullscreen .card:focus-within .card-actions { opacity: 1; }
+:root:fullscreen .card-text { padding-bottom: 3cqi; }
 
 /* ---------- Flip: the card turns over from its plain back ---------- */
 .card::before {
@@ -388,7 +432,7 @@ svg { width: 1em; height: 1em; flex: none; fill: none; stroke: currentColor; str
   visibility: hidden;
   transition: transform 200ms ease-out, visibility 200ms;
 }
-.panel.open { transform: none; visibility: visible; }
+.panel.open { transform: none; visibility: visible; transition: transform 200ms ease-out, visibility 0s; } /* visible right away, so focus can move in */
 
 .panel-head { display: flex; justify-content: space-between; align-items: center; }
 .panel h2 { margin: 0; font-family: "Barlow Condensed", sans-serif; font-weight: 700; font-size: 1.9rem; }
@@ -400,7 +444,7 @@ svg { width: 1em; height: 1em; flex: none; fill: none; stroke: currentColor; str
   color: var(--panel-muted);
 }
 .panel .group-name { margin: 0.8rem 0 0.3rem; font-family: "Barlow Condensed", sans-serif; font-weight: 500; color: var(--panel-muted); }
-.panel .about { color: var(--panel-muted); font-family: "Barlow Condensed", sans-serif; font-weight: 500; font-size: 1.1rem; margin: 0.7rem 0 0; }
+.panel .about { color: var(--panel-muted); font-family: "Barlow Condensed", sans-serif; font-weight: 500; font-size: 1.1rem; margin: 0.7rem 0 0; text-wrap: pretty; }
 
 .chips { display: flex; flex-wrap: wrap; gap: 0.45rem; }
 .chip {
@@ -421,7 +465,7 @@ svg { width: 1em; height: 1em; flex: none; fill: none; stroke: currentColor; str
 .check input { width: 1.2rem; height: 1.2rem; accent-color: var(--panel-text); }
 .check .swatch { width: 1.1rem; height: 0.8rem; border-radius: 2px; background: var(--swatch); }
 
-.keys p { font-family: "Barlow Condensed", sans-serif; font-weight: 500; color: var(--panel-muted); line-height: 1.9; margin: 0; }
+.keys p { font-family: "Barlow Condensed", sans-serif; font-weight: 500; color: var(--panel-muted); line-height: 1.9; margin: 0 0 0.4rem; text-wrap: pretty; }
 kbd { border: 1.5px solid var(--line); border-radius: 5px; padding: 0 0.35em; font-family: inherit; color: var(--panel-text); }
 
 /* ---------- Pop-up message (same colors as the main button) ---------- */
@@ -444,11 +488,36 @@ kbd { border: 1.5px solid var(--line); border-radius: 5px; padding: 0 0.35em; fo
   z-index: 30;
 }
 .toast.show { opacity: 1; }
+/* A message with an Undo button can be clicked */
+.toast.has-action { pointer-events: auto; display: flex; align-items: center; gap: 0.8em; padding-right: 0.4em; }
+.toast-btn {
+  min-height: 44px;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  padding: 0 0.6em;
+  font-weight: 700;
+  color: inherit;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.2em;
+}
+.toast-btn:hover { background: rgba(127, 127, 127, 0.18); }
+.toast-btn:focus-visible { outline-color: var(--button-text); }
 
 /* ---------- Small screens (phones) ---------- */
 @media (max-width: 700px) {
   body { overflow: auto; height: auto; min-height: 100%; background-attachment: fixed; }
-  .topbar { padding: 8px 12px 0; gap: 4px 12px; }
+  /* The top bar (with Reroll) stays at the top while the cards scroll */
+  .topbar {
+    position: sticky;
+    top: 0;
+    z-index: 5;
+    padding: 8px 12px 8px;
+    gap: 4px 12px;
+    background: var(--wall) var(--fabric) center / cover fixed;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25);
+  }
   .btn { padding: 0 14px; }
   .hand { grid-template-columns: 1fr; grid-template-rows: none; grid-auto-rows: max(34vh, 250px); }
   .card { grid-column: auto / span 1 !important; }

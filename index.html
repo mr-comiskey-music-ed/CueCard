@@ -21,7 +21,14 @@
   <header class="topbar">
     <div class="brand">
       <h1 class="title">CueCard</h1>
-      <button class="deck-name" id="deckName" type="button" title="Change deck">Project</button>
+      <div class="deck-picker">
+        <button class="deck-name" id="deckName" type="button" title="Change deck" aria-haspopup="true" aria-expanded="false" aria-controls="deckMenu">Project</button>
+        <!-- Small menu of decks that drops down from the deck name -->
+        <div class="deck-menu" id="deckMenu" role="group" aria-label="Choose a deck" hidden>
+          <div id="deckMenuList"></div>
+          <p class="about" id="deckMenuAbout"></p>
+        </div>
+      </div>
     </div>
 
     <div class="actions">
@@ -33,7 +40,7 @@
   </header>
 
   <!-- The cards get drawn in here by app.js -->
-  <main class="hand" id="hand" aria-live="polite"></main>
+  <main class="hand" id="hand" aria-label="Cards"></main>
 
   <!-- Links along the bottom of the wall -->
   <footer>
@@ -77,13 +84,16 @@
 
     <section class="keys">
       <h3>Keyboard</h3>
-      <p><kbd>Space</kbd> reroll unlocked &nbsp; <kbd>F</kbd> full screen &nbsp; <kbd>1</kbd>–<kbd>9</kbd> lock a card</p>
+      <p><kbd>Space</kbd> reroll unlocked &nbsp; <kbd>1</kbd>–<kbd>9</kbd> lock a card &nbsp; <kbd>Ctrl</kbd>+<kbd>Z</kbd> undo &nbsp; <kbd>F</kbd> full screen</p>
+      <p>In full screen, the Lock and Reroll buttons show when you point at a card.</p>
     </section>
   </aside>
 
 
   <!-- Small pop-up message, like "Link copied" -->
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <!-- Read aloud by screen readers only: what just changed -->
+  <div class="sr-only" id="announce" aria-live="polite"></div>
 
 </body>
 </html>

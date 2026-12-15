@@ -21,6 +21,8 @@ const state = {
   locked: new Set(),        // category ids that are locked
 };
 
+let usingKeyboard = false; // true when the last thing the user did was on the keyboard
+
 // Shortcut for finding things on the page
 const $ = (id) => document.getElementById(id);
 
@@ -97,6 +99,36 @@ function drawIndex(catId) {
   return pick;
 }
 
+// =========================================================
+// Undo
+// Before a big change (rerolling the hand or switching decks), the app
+// remembers the old hand, so an accidental press can be taken back.
+// This lives only in the page's memory, like the no-repeat list.
+// =========================================================
+let undoSnapshot = null;
+
+function rememberForUndo() {
+  undoSnapshot = {
+    deckId: state.deckId,
+    active: [...state.active],
+    hand: { ...state.hand },
+    locked: new Set(state.locked),
+  };
+}
+
+function undo() {
+  if (!undoSnapshot) return;
+  const before = undoSnapshot;
+  undoSnapshot = null;
+  const deckChanged = before.deckId !== state.deckId;
+  const changed = before.active.filter((catId) => state.hand[catId] !== before.hand[catId]);
+  Object.assign(state, before);
+  if (deckChanged) buildPanel();
+  render(deckChanged, changed);
+  toast('Undone: the cards are back');
+  announce('Undone: the cards are back');
+}
+
 function dealFresh() {
   state.hand = {};
   state.locked.clear();
@@ -105,29 +137,42 @@ function dealFresh() {
 
 function rerollUnlocked() {
   const changed = state.active.filter((catId) => !state.locked.has(catId));
-  if (changed.length === 0) { toast('Every card is locked.'); return; }
+  if (changed.length === 0) { toast('Every card is locked: unlock one to reroll it'); return; }
+  rememberForUndo();
   changed.forEach((catId) => { state.hand[catId] = drawIndex(catId); });
   render(false, changed);
+  toast(`Rerolled ${changed.length} ${changed.length === 1 ? 'card' : 'cards'}`, undo);
+  announceCards(changed);
 }
 
 function rerollOne(catId) {
   if (state.locked.has(catId)) return;
   state.hand[catId] = drawIndex(catId);
   render(false, [catId]);
+  announceCards([catId]);
 }
 
 function toggleLock(catId) {
-  if (state.locked.has(catId)) state.locked.delete(catId);
-  else state.locked.add(catId);
+  const name = categoryInfo(catId).name;
+  if (state.locked.has(catId)) {
+    state.locked.delete(catId);
+    announce(`${name} unlocked`);
+  } else {
+    state.locked.add(catId);
+    announce(`${name} locked`);
+  }
   render();
 }
 
 function setDeck(deckId) {
+  if (getDeck(deckId).id === state.deckId) return;
+  rememberForUndo();
   state.deckId = getDeck(deckId).id;
   state.active = [...getDeck().categories];
   dealFresh();
   buildPanel();
   render(true);
+  toast(`Switched to ${$('deckName').textContent}`, undo);
 }
 
 function toggleCategory(catId, on) {
@@ -140,7 +185,7 @@ function toggleCategory(catId, on) {
     state.locked.delete(catId);
     delete state.hand[catId];
   }
-  render(true);
+  render(false, on ? [catId] : []); // only the card that was added flips over
 }
 
 // The cards in the current hand, ready to show or copy
@@ -252,10 +297,8 @@ function render(dealAll = false, flipped = []) {
   $('deckName').textContent = deck.group === 'Songwriting spirals' ? `Spiral: ${deck.name}` : `${deck.name} deck`;
   document.title = `CueCard · ${deck.name}`;
 
-  // Pick a grid that fills the screen nicely for this many cards
   const n = hand.length;
-  const cols = n <= 3 ? Math.max(n, 1) : n === 4 ? 2 : 3;
-  const rows = Math.max(1, Math.ceil(n / cols));
+  const { cols, rows } = gridFor(n);
   handEl.style.setProperty('--cols', cols);
   handEl.style.setProperty('--rows', rows);
 
@@ -265,12 +308,19 @@ function render(dealAll = false, flipped = []) {
     return;
   }
 
+  // If a keyboard user was on a card's button, remember which one,
+  // so focus can go back to it after the cards are redrawn.
+  const focused = document.activeElement;
+  const focusCard = usingKeyboard && handEl.contains(focused) ? focused.closest('.card').dataset.cat : null;
+  const focusLock = focused && focused.classList.contains('lock-btn');
+
   handEl.innerHTML = '';
   let flipOrder = 0;
   hand.forEach((card, i) => {
     const el = document.createElement('article');
     el.className = 'card' + (card.locked ? ' locked' : '');
     el.dataset.color = card.color;
+    el.dataset.cat = card.catId;
     // If the last row is short, nudge it to the middle
     const leftover = n % cols;
     if (leftover && i === n - leftover) el.style.gridColumnStart = cols - leftover + 1;
@@ -285,7 +335,7 @@ function render(dealAll = false, flipped = []) {
       <p class="card-text"></p>
       <div class="card-actions">
         <button class="card-btn lock-btn" type="button" aria-pressed="${card.locked}">
-          ${card.locked ? ICONS.locked : ICONS.unlocked}<span>${card.locked ? 'Locked' : 'Lock'}</span>
+          <span class="btn-face">${card.locked ? ICONS.locked : ICONS.unlocked}<span>${card.locked ? 'Locked' : 'Lock'}</span></span>
         </button>
         <button class="card-btn reroll-btn" type="button" ${card.locked ? 'hidden' : ''}>
           ${ICONS.reroll}<span>Reroll</span>
@@ -295,6 +345,8 @@ function render(dealAll = false, flipped = []) {
 
     // Set text this way so card text can never break the page
     el.querySelector('.card-label span').textContent = card.name;
+    el.querySelector('.reroll-btn').setAttribute('aria-label', `Reroll ${card.name}`);
+    el.querySelector('.lock-btn').setAttribute('aria-label', `${card.locked ? 'Locked' : 'Lock'}: ${card.name}`);
     const textEl = el.querySelector('.card-text');
     textEl.textContent = card.text;
     textEl.classList.add(textSizeClass(card.text));
@@ -308,6 +360,21 @@ function render(dealAll = false, flipped = []) {
   fitAllText();
   placePins();
   writeURL();
+
+  if (focusCard) {
+    const card = handEl.querySelector(`[data-cat="${focusCard}"]`);
+    // A card that just got locked hides its Reroll button, so fall back to Lock
+    const target = card && (focusLock ? card.querySelector('.lock-btn') : card.querySelector('.reroll-btn:not([hidden])') || card.querySelector('.lock-btn'));
+    if (target) target.focus();
+  }
+}
+
+// Pick a grid that fills the screen nicely for this many cards.
+// Seven or eight cards go four across, so the cards stay big enough
+// to read from the back of the room.
+function gridFor(n) {
+  const cols = n <= 3 ? Math.max(n, 1) : n === 4 ? 2 : n <= 6 ? 3 : n <= 8 ? 4 : 3;
+  return { cols, rows: Math.max(1, Math.ceil(n / cols)) };
 }
 
 // The main button says how many cards will change
@@ -333,19 +400,23 @@ function fitAllText() {
   });
 }
 
-// The pin sits in the middle of the band. If the category name would run
-// into it (a long name, or a small card), it moves to the right end.
+// The pin sits in the middle of the band. If any category name in the hand
+// would run into it (a long name, or a small card), every pin moves to the
+// right end, so the pins always line up the same way across the hand.
 function placePins() {
-  document.querySelectorAll('.card.locked').forEach((card) => {
-    card.classList.remove('pin-right');
+  const handEl = $('hand');
+  handEl.classList.remove('pins-right');
+  const cards = [...handEl.querySelectorAll('.card')];
+  const tooLong = cards.some((card) => {
     const name = card.querySelector('.card-label span');
-    const pinSize = parseFloat(getComputedStyle(card.querySelector('.pin')).fontSize) * 2.9;
-    // Where the name ends, and where the pin's round head starts
+    const pinSize = parseFloat(getComputedStyle(card.querySelector('.card-label')).fontSize) * 2.9;
+    // Where the name ends, and where the pin's round head would start
     // (the head begins a quarter of the way into the pin picture)
     const nameRight = name.offsetLeft + name.offsetWidth;
     const headLeft = card.clientWidth / 2 - pinSize / 2 + pinSize * 0.25;
-    if (nameRight + 8 > headLeft) card.classList.add('pin-right');
+    return nameRight + 8 > headLeft;
   });
+  handEl.classList.toggle('pins-right', tooLong);
 }
 
 // Longer card text gets a slightly smaller size so it still fits
@@ -371,9 +442,9 @@ const ICONS = {
 // =========================================================
 // Settings panel
 // =========================================================
-function buildPanel() {
-  // Deck choices, grouped (class decks, songwriting spirals, ...)
-  const deckList = $('deckList');
+// Deck choices, grouped (class decks, songwriting spirals, ...).
+// The same chips show up in Settings and in the deck menu under the deck name.
+function buildDeckChips(deckList) {
   deckList.innerHTML = '';
   const groups = [...new Set(data.decks.map((d) => d.group || 'Decks'))];
   groups.forEach((group) => {
@@ -388,12 +459,18 @@ function buildPanel() {
       chip.className = 'chip';
       chip.textContent = deck.name;
       chip.setAttribute('aria-pressed', deck.id === state.deckId);
-      chip.addEventListener('click', () => setDeck(deck.id));
+      chip.addEventListener('click', () => { closeDeckMenu(); setDeck(deck.id); });
       chips.appendChild(chip);
     });
     deckList.append(label, chips);
   });
+}
+
+function buildPanel() {
+  buildDeckChips($('deckList'));
+  buildDeckChips($('deckMenuList'));
   $('deckAbout').textContent = getDeck().about || '';
+  $('deckMenuAbout').textContent = getDeck().about || '';
 
   // Category on/off switches for this deck
   const catList = $('categoryList');
@@ -423,6 +500,7 @@ function isPanelOpen() {
 }
 
 function openPanel() {
+  closeDeckMenu();
   $('panel').classList.add('open');
   $('panel').setAttribute('aria-hidden', 'false');
   $('scrim').hidden = false;
@@ -435,6 +513,33 @@ function closePanel() {
   $('panel').setAttribute('aria-hidden', 'true');
   $('scrim').hidden = true;
   $('menuBtn').setAttribute('aria-expanded', 'false');
+  if ($('panel').contains(document.activeElement)) $('menuBtn').focus();
+}
+
+// The small deck menu that drops down from the deck name
+function isDeckMenuOpen() { return !$('deckMenu').hidden; }
+
+function openDeckMenu() {
+  $('deckMenu').hidden = false;
+  $('deckName').setAttribute('aria-expanded', 'true');
+  const current = $('deckMenu').querySelector('[aria-pressed="true"]');
+  if (current) current.focus();
+}
+
+function closeDeckMenu() {
+  if (!isDeckMenuOpen()) return;
+  $('deckMenu').hidden = true;
+  $('deckName').setAttribute('aria-expanded', 'false');
+  if ($('deckMenu').contains(document.activeElement)) $('deckName').focus();
+}
+
+// Keep Tab inside an open panel or menu
+function trapTab(e, box) {
+  const items = [...box.querySelectorAll('button, input')].filter((el) => el.offsetParent !== null);
+  if (!items.length) return;
+  const first = items[0], last = items[items.length - 1];
+  if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+  else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
 }
 
 function setTheme(theme) {
@@ -449,7 +554,10 @@ function setTheme(theme) {
 function setUpButtons() {
   $('rerollAll').addEventListener('click', rerollUnlocked);
   $('menuBtn').addEventListener('click', openPanel);
-  $('deckName').addEventListener('click', openPanel);
+  $('deckName').addEventListener('click', () => (isDeckMenuOpen() ? closeDeckMenu() : openDeckMenu()));
+  document.addEventListener('click', (e) => {
+    if (isDeckMenuOpen() && !$('deckMenu').contains(e.target) && e.target !== $('deckName')) closeDeckMenu();
+  });
   $('panelClose').addEventListener('click', closePanel);
   $('scrim').addEventListener('click', closePanel);
   $('copyText').addEventListener('click', copyAsText);
@@ -465,17 +573,37 @@ function setUpButtons() {
     $('fullscreen').textContent = document.fullscreenElement ? 'Exit full screen' : 'Full screen';
   });
 
+  // Remember whether the last thing the user did was on the keyboard or
+  // with the mouse. After a mouse click, the clicked button lets go of
+  // focus, so Space and the other shortcuts keep working.
+  document.addEventListener('pointerdown', () => { usingKeyboard = false; }, true);
+  document.addEventListener('click', (e) => {
+    const button = e.target.closest('button');
+    if (e.detail > 0 && button && !button.closest('.panel, .deck-menu')) button.blur();
+  });
+
   document.addEventListener('keydown', (e) => {
+    usingKeyboard = true;
+    if (e.key === 'Tab') {
+      if (isPanelOpen()) trapTab(e, $('panel'));
+      else if (isDeckMenuOpen()) trapTab(e, $('deckMenu'));
+      return;
+    }
+    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z' && !isPanelOpen()) {
+      if (undoSnapshot) { e.preventDefault(); undo(); }
+      return;
+    }
     if (e.ctrlKey || e.metaKey || e.altKey) return;
     if (e.target.matches('input, textarea, select')) return;
 
-    if (e.key === 'Escape') { closePanel(); return; }
-    if (isPanelOpen()) return; // don't react to keys while settings are open
+    if (e.key === 'Escape') { closePanel(); closeDeckMenu(); return; }
+    if (isPanelOpen() || isDeckMenuOpen()) return; // don't react to keys while settings are open
+    // Space and Enter on a focused button press that button, as usual
+    if ((e.key === ' ' || e.key === 'Enter') && e.target.closest('button')) return;
 
     const key = e.key.toLowerCase();
     if (key === ' ') {
       e.preventDefault();
-      document.activeElement.blur();
       rerollUnlocked();
     } else if (key === 'f') {
       toggleFullscreen();
@@ -488,7 +616,7 @@ function setUpButtons() {
 
 function toggleFullscreen() {
   if (document.fullscreenElement) document.exitFullscreen();
-  else document.documentElement.requestFullscreen().catch(() => toast('Full screen isn\'t available here.'));
+  else document.documentElement.requestFullscreen().catch(() => toast('Full screen isn\'t available here'));
 }
 
 // =========================================================
@@ -515,7 +643,7 @@ async function copyToClipboard(text, message) {
   toast(message);
 }
 
-function copyAsText() { copyToClipboard(handAsText(), 'Cards copied as text'); }
+function copyAsText() { copyToClipboard(handAsText(), 'Cards copied: paste them into Classroom or a doc'); }
 function copyLink() { writeURL(); copyToClipboard(location.href, 'Link copied: everyone who opens it gets these cards'); }
 
 // Draws the hand onto a picture (1920 × 1080, slide-sized) right in the browser.
@@ -568,8 +696,7 @@ async function saveImage() {
   // Cards, in the same layout as on screen
   const hand = currentHand();
   const n = hand.length;
-  const cols = n <= 3 ? Math.max(n, 1) : n === 4 ? 2 : 3;
-  const rows = Math.max(1, Math.ceil(n / cols));
+  const { cols, rows } = gridFor(n);
   const cw = (W - PAD * 2 - GAP * (cols - 1)) / cols;
   const ch = (H - TOP - PAD - GAP * (rows - 1)) / rows;
   const k = Math.min(cw / 407, ch / 260, 1.6); // card scale, compared with a card on a Chromebook screen
@@ -577,6 +704,11 @@ async function saveImage() {
   const shadows = dark
     ? { normal: [[0, 1, 1, 0.36], [2, 4, 6, 0.29], [5, 14, 26, 0.29]], locked: [[0, 1, 2, 0.42], [1, 3, 5, 0.25]] }
     : { normal: [[0, 1, 1, 0.22], [2, 4, 6, 0.18], [5, 14, 26, 0.18]], locked: [[0, 1, 2, 0.28], [1, 3, 5, 0.17]] };
+
+  // Pins go in the middle of the band, or all at the right end if any name is too long
+  const bandFontAll = 22 * k;
+  ctx.font = `600 ${bandFontAll}px Barlow`;
+  const pinsRight = hand.some((card) => 22 * k + ctx.measureText(card.name).width + 8 > cw / 2 - bandFontAll * 2.9 * 0.25);
 
   hand.forEach((card, i) => {
     const leftover = n % cols;
@@ -610,14 +742,13 @@ async function saveImage() {
     ctx.font = `600 ${bandFont}px Barlow`;
     ctx.fillStyle = color(`--band-${card.color}-text`);
 
-    // The pin on locked cards: in the middle, or at the right end if the name is long
+    // The pin on locked cards: in the middle, or at the right end (same for the whole hand)
     const pinSize = bandFont * 2.9;
     let pinX = x + cw / 2 - pinSize / 2;
-    const nameWidth = ctx.measureText(card.name).width;
     let nameRoom = cw - pad * 2;
-    if (card.locked && x + pad + nameWidth + 8 > pinX + pinSize * 0.25) {
+    if (pinsRight) {
       pinX = x + cw - pinSize - bandFont * 0.2;
-      nameRoom = cw - pad - pinSize;
+      if (card.locked) nameRoom = cw - pad - pinSize;
     }
     ctx.fillText(fitText(ctx, card.name, nameRoom), x + pad, y + bandFont * 0.5 + bandFont * 0.95);
     if (card.locked) drawPin(ctx, pinX, y - bandFont * 0.36, pinSize);
@@ -718,11 +849,34 @@ function roundRect(ctx, x, y, w, h, r) {
 // =========================================================
 // Little pop-up message
 // =========================================================
+// Pass an action (like undo) to add an "Undo" button to the message.
+// Messages with a button stay up a little longer, so there's time to press it.
 let toastTimeout;
-function toast(message) {
+function toast(message, action) {
   const el = $('toast');
   el.textContent = message;
+  if (action) {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'toast-btn';
+    button.textContent = 'Undo';
+    button.title = 'Undo (Ctrl+Z)';
+    button.addEventListener('click', () => { action(); });
+    el.append(button);
+  }
+  el.classList.toggle('has-action', Boolean(action));
   el.classList.add('show');
   clearTimeout(toastTimeout);
-  toastTimeout = setTimeout(() => el.classList.remove('show'), 2200);
+  toastTimeout = setTimeout(() => el.classList.remove('show', 'has-action'), action ? 5000 : 2200);
+}
+
+// Screen readers hear what changed, without reading the whole hand again
+function announce(message) {
+  const el = $('announce');
+  el.textContent = '';
+  setTimeout(() => { el.textContent = message; }, 50);
+}
+
+function announceCards(catIds) {
+  announce(catIds.map((catId) => `${categoryInfo(catId).name}: ${cardsFor(catId)[state.hand[catId]] || ''}`).join('. '));
 }
