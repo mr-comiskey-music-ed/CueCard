@@ -54,31 +54,17 @@ Each category can be turned on or off.
 
 ## Look and feel: "Studio wall"
 
-The creative, "play, not drill" apps, separate from the Lab apps. **The rule for every choice: naturalistic, not kitschy.** The materials and light look real; the type and buttons stay plain.
+CueCard and WordPlay share one look, voice, and set of patterns, written down in **`STUDIO-WALL.md`** at the top of this repo (an identical copy lives in WordPlay). That file is the source of truth for colors, fonts, cards, motion, copy, and prompt framing.
 
-**Shared with WordPlay:** both apps use this look. Keep them matching when either one changes.
+**Before any change to the look, UI copy, prompts, or shared features, check it against `STUDIO-WALL.md`.** If the change alters a shared rule, update `STUDIO-WALL.md` in both repos (CueCard and WordPlay) in the same session, and keep the two copies identical.
 
-- **Projector first.** Huge text readable from the back of the room, few controls on screen, and settings tucked into a slide-out side panel. Chromebooks (1366 x 768) get the same view at a smaller size.
-- **The wall:** a fabric photo covers the whole page (`textures/fabric-dark.jpg` or `textures/fabric-light.jpg`; only the current theme's photo loads). No frames, trays, chalk dust, smudges, or marker ghosting.
-- **Two themes, with a toggle** named "Dark" and "Light" (saved in the browser as `dark` or `light`; this isn't student data).
+CueCard-only details:
 
-  | | Dark | Light |
-  | --- | --- | --- |
-  | Wall (under the fabric) | `#3a3e42` | `#c8c2b6` |
-  | Text on the wall | `#f3f1ea` | `#22262a` |
-  | Deck name | `#d3d6cf` | `#33383c` |
-  | Main button | `#f3f1ea`, text `#22262a` | `#22262a`, text `#ffffff` |
-
-- **Cards:** natural paper (`#f3f0e8` with `textures/paper-grain.png`), text `#22262a`, Lock and Reroll labels `#454b50`. A solid color band across the top holds the category name. No ruled lines, no tilt, 2px corners, and a soft layered shadow with the light from the upper left. Same on both themes. No corner numbers (the 1 to 9 lock shortcuts still work and are listed in Settings).
-- **Band colors** go by a category's position in the deck (1 to 6, repeating): 1 `#dcb958` yellow (text `#22262a`), 2 `#a94f45` red (white text), 3 `#3a6c88` blue (white), 4 `#d08c4e` orange (text `#22262a`), 5 `#527350` green (white), and 6 `#6b5a85` purple (white).
 - **Locked cards** get a round metal pin in the band, a flatter shadow, and a solid dark "Locked" button; Reroll is hidden. The pin sits in the middle of the band and moves toward the right end when a long name or small card would put it on top of the name. No tape.
 - **Main button** says how many cards will change ("Reroll 4 cards," "Reroll 1 card"). When every card is locked, it's disabled and says "All cards locked."
-- **Bottom links** (Copy as text, Share link, Save as image, Full screen) are plain text buttons on the wall.
-- **Settings panel, pop-up message, and card backs** are plain, flat surfaces in these colors.
-- **Cards deal in** by flipping over from a plain paper back. Keep animations quick (under half a second) and turn them off for users who prefer reduced motion. Keep visible keyboard focus. No sound effects, ever.
-- **Fonts:** **Barlow** and **Barlow Condensed** only, self-hosted in `fonts/` (never loaded from Google). Barlow SemiBold or Bold for the card text and category names; Barlow Condensed for the title, deck name, buttons, and small UI. No handwritten or typewriter fonts.
-- **Save as image** draws the same look (fabric, paper cards, bands, and pins) on a 1920 x 1080 canvas in `app.js`.
-- Avoid the generic "vibe-coded" look: no gradients, glowing buttons, or emoji used as UI decoration (emoji as visual prompts are fine).
+- **Bottom links:** Copy as text, Share link, Save as image, and Full screen.
+- No corner numbers on cards (the 1 to 9 lock shortcuts still work and are listed in Settings).
+- **Save as image** draws a 1920 x 1080 picture in `app.js`.
 
 ## Conventions
 
