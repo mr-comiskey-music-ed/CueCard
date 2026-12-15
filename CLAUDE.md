@@ -62,10 +62,14 @@ CueCard and WordPlay share one look, voice, and set of patterns, written down in
 
 CueCard-only details:
 
-- **Locked cards** get a round metal pin in the band, a flatter shadow, and a solid dark "Locked" button; Reroll is hidden. The pin sits in the middle of the band and moves toward the right end when a long name or small card would put it on top of the name. No tape.
+- **Locked cards** get a round metal pin in the band, a flatter shadow, and a solid dark "Locked" button; Reroll is hidden. The pin sits in the middle of the band. If any name in the hand would run into it (a long name or small cards), every pin in the hand moves to the right end, so the pins always line up. No tape.
 - **Main button** says how many cards will change ("Reroll 4 cards," "Reroll 1 card"). When every card is locked, it's disabled and says "All cards locked."
 - **Bottom links:** Copy as text, Share link, Save as image, and Full screen.
 - No corner numbers on cards (the 1 to 9 lock shortcuts still work and are listed in Settings).
+- **Deck menu:** clicking the deck name drops down a small menu of decks (the same choices are also in Settings).
+- **Undo:** rerolling the whole hand or switching decks shows a pop-up message with an Undo button (also Ctrl+Z). It remembers one step, in the page's memory only.
+- **Full screen** hides each card's Lock and Reroll buttons until you point at the card, so the words get more room.
+- Seven or eight cards are laid out four across.
 - **Save as image** draws a 1920 x 1080 picture in `app.js`.
 
 ## Conventions

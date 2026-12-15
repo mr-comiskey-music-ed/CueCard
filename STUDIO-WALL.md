@@ -47,14 +47,16 @@ The rule for every choice: **naturalistic, not kitschy.** The materials and ligh
 | `--low-time` | A timer in its last 10 seconds | `#e58a7f` | `#a94f45` |
 | `--paper` | Paper card, with `textures/paper-grain.png` | `#f3f0e8` | same |
 | `--ink` / `--ink-soft` | Card text / smaller card text | `#22262a` / `#454b50` | same |
-| `--ink-faint` | Lighter text on paper (near rhymes) | `#7a7f83` | same |
+| `--ink-faint` | Lighter text on paper (near rhymes), still 5:1 on paper | `#5f6468` | same |
 | `--ink-line` | Outlines drawn on paper | `rgba(34, 38, 42, 0.35)` | same |
 | (card back) | Plain paper back, app name in `#b7b2a6` | `#e6e2d8` | same |
 
 **Band colors** (both apps, both themes): `--band-1` yellow `#dcb958` (text `#22262a`), `--band-2` red `#a94f45` (white), `--band-3` blue `#3a6c88` (white), `--band-4` orange `#d08c4e` (text `#22262a`), `--band-5` green `#527350` (white), `--band-6` purple `#6b5a85` (white).
 
-- CueCard: by a category's position in the deck (1 to 6, repeating).
-- WordPlay: Lyric Prompt groups Starters yellow, Collisions red, Technique blue, Story shapes green. Rhyme Board families yellow, red, blue. Battle sides A yellow, B blue. Start cards Word Flow yellow, Lyric Prompt red, Rhyme Board blue.
+Both apps set a band color with `data-color="1"` to `"6"`.
+
+- CueCard: by a category's position in the deck (1 to 6, repeating). In CueCard the color only tells neighboring cards apart; it doesn't mean anything, so the same category can be a different color in another deck. Seven or eight cards go four across, so cards of the same color never touch.
+- WordPlay: colors carry meaning and never change. Lyric Prompt groups Starters yellow, Collisions red, Technique blue, Story shapes green. Rhyme Board families yellow, red, blue. Battle sides A yellow, B blue. Start cards Word Flow yellow, Lyric Prompt red, Rhyme Board blue.
 
 ### Type
 
@@ -67,19 +69,21 @@ The rule for every choice: **naturalistic, not kitschy.** The materials and ligh
 
 - Page edges `clamp(16px, 3.22vw, 64px)`; top bar `clamp(10px, 1.02vw, 22px)` from the top; gap between cards `clamp(16px, 2.05vw, 40px)`.
 - Cards: 2px corners. Buttons, chips, inputs, and pop-up messages: 5px corners.
-- Tap targets at least 44px tall (chips in the panel at least 40px).
+- Tap targets at least 44px tall (chips in the panel at least 40px). A smaller look, like CueCard's dark "Locked" pill, sits inside a 44px button.
+- **Read from the back of the room:** on a 1366 x 768 screen, aim for main words on a card of about 30px or more and band labels of at least 16px, even with the most cards. Only extra-long text shrinks below that, just enough to fit. Bigger screens scale up from there.
 
 ### Components
 
 - **Paper card:** paper with grain, a solid band across the top holding the label (Barlow 600), and a soft three-layer shadow lit from the upper left. Dark: `0 1px 1px .36, 2px 4px 6px .29, 5px 14px 26px .29`. Light: the same with `.22, .18, .18`.
-- **Main button:** one solid button per screen in the main button colors, Barlow Condensed 600.
+- **Main button:** one solid button per screen in the main button colors, Barlow Condensed 600. Everything else is outlined or plain, including the beat player's Play button.
 - **Outlined button** (secondary actions on the wall): transparent with a 2px `--line` border that turns `--text` on hover.
 - **Bottom links:** plain text buttons on the wall that underline on hover.
 - **Icon buttons:** 46px square, transparent, faint gray wash on hover. Settings is three lines.
-- **Settings panel:** a flat surface, at most 400px wide, sliding in and out from the right over a 35% black scrim. Heading "Settings," section headings in Condensed 700 muted. Choices are chips (outlined, filled when on). On/off settings are plain checkboxes. Theme, then Keyboard, are the last two sections.
-- **Pop-up message:** main button colors, Condensed 600 at 1.3rem, centered near the bottom, fades in 150ms, stays 2.2 seconds.
+- **Settings panel:** a flat surface, at most 400px wide, sliding in and out from the right over a 35% black scrim. Heading "Settings," section headings in Condensed 700 muted. Choices are chips (class `chip`, outlined, filled when `aria-pressed="true"`). On/off settings are plain checkboxes. Theme, then Keyboard, are the last two sections. Opening it moves keyboard focus to Close, Tab stays inside it, and closing it puts focus back on the settings button.
+- **Pop-up message:** main button colors, Condensed 600 at 1.3rem, centered near the bottom, fades in 150ms, stays 2.2 seconds. A message can end with an underlined **Undo** button; those stay 5 seconds.
 - **Pin (CueCard):** a round metal pin in the band of a locked card, with a flatter shadow.
 - **Mode tabs (WordPlay):** three strips centered in the top bar, each in its mode's band color. The current mode is in full color with the card shadow; the others are gray, faded, and flat until you point at them. No underline.
+- **Deck menu (CueCard):** the deck name drops down a small menu of decks in the panel's colors.
 - **Inputs on the wall (WordPlay):** paper-colored with a small inset shadow.
 
 ### Motion
@@ -114,6 +118,7 @@ The apps talk like a relaxed music teacher at the front of the room: short, plai
 | Settings | **Settings** |
 | Themes | **Dark**, **Light** |
 | End of a timer | **Time's up** |
+| Take back the last big change | **Undo** (in the pop-up message) |
 
 ## 4. How prompts are framed
 
@@ -134,11 +139,16 @@ A prompt is a constraint plus permission: one concrete thing to do, then out of 
 - **Few controls on screen;** everything else in Settings. Escape or the scrim closes it.
 - **One link reproduces the screen** (settings, roll or seed, and locks).
 - **Deal, keep, redraw:** new content flips in; keep what you like, redraw the rest.
-- **Save as image:** a PNG drawn in the browser, 1920 wide (CueCard 1920 x 1080; WordPlay at least 1080 tall, taller for long boards), with the app title and deck or mode name across the top, the fabric wall, paper cards, and bands. Nothing is uploaded.
+- **Undo the big changes:** rerolling a whole hand, switching decks, or "New words for everyone" shows a pop-up message with Undo, so a stray key press never loses something the class was using. Small changes (one card, one prompt) don't need it.
+- **Save as image:** a bottom link (in each WordPlay mode that can make a picture), a PNG drawn in the browser, 1920 wide (CueCard 1920 x 1080; WordPlay at least 1080 tall, taller for long boards), with the app title and deck or mode name across the top, the fabric wall, paper cards, and bands. Nothing is uploaded.
 - **Theme toggle** "Dark" and "Light," saved as `<app>-theme`, applied before the page draws.
 - **Keyboard:** Space does the main action (CueCard rerolls; WordPlay plays or pauses the beat), F full screen, Escape closes Settings. WordPlay also uses the left and right arrows to skip the beat 5 seconds back or ahead. Listed in Settings.
+  - Shortcuts never override a focused control: Space or Enter on a focused button presses that button, and typing in a text box never triggers a shortcut.
+  - After a mouse click, the button lets go of focus, so the shortcuts keep working.
+  - After a keyboard press redraws the cards, focus goes back to the same button.
+- **Screen readers** hear only what changed (for example, "Topic locked"), never the whole screen again.
 - **Timers** are optional and start Off (WordPlay only; CueCard has none by request).
-- **Visible keyboard focus** on everything (3px outline in the current text color).
+- **Visible keyboard focus** on everything: a 3px outline, 2px out, in the text color of the surface it sits on (`--text` on the wall, `--ink` on paper, `--panel-text` in the panel), so it always shows up.
 - **Phones are a nice-to-have:** under 700px wide, cards stack and the page scrolls.
 
 ## 6. Known differences
@@ -148,7 +158,7 @@ Kept on purpose:
 - WordPlay has timers; CueCard doesn't (its "pencils down" screen was removed by request).
 - CueCard's main button is in the top bar; WordPlay's sits under the card with outlined buttons beside it, because it has more to control.
 - CueCard remembers the last hand in the browser; WordPlay's seeded class link already brings everything back.
+- CueCard's band colors follow position; WordPlay's carry meaning (see Band colors).
+- CueCard's Full screen hides each card's Lock and Reroll buttons until you point at the card, to make room for bigger words. WordPlay's Full screen just fills the screen.
 
-Still to align:
-
-- Band classes: CueCard uses `data-color="1"` to `"6"`; WordPlay uses `c0` to `c3`. Switch WordPlay to `data-color` when nothing else is changing those files.
+Still to align: nothing right now.
