@@ -99,4 +99,3 @@ The creative, "play, not drill" apps, separate from the Lab apps. **The rule for
 
 - Starter card content for each category and deck (Project deck first, for the upcoming end-of-unit project). v1 has starter content for every deck; Mr. Comiskey to review, especially Required technique.
 - Visual card images: Mr. Comiskey's deck has its own visual prompts that could be reused if the images are free to use
-- Studio wall look is on the `studio-wall-look` branch, waiting for Mr. Comiskey's approval. Before merging, delete the `design/` folder (the mockups shouldn't go on the live site), and merge after class, not while students are using the app.

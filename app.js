@@ -434,7 +434,6 @@ function setUpButtons() {
   window.addEventListener('resize', () => { fitAllText(); placePins(); });
   document.fonts.ready.then(() => { fitAllText(); placePins(); });
   document.addEventListener('fullscreenchange', () => {
-    document.body.classList.toggle('is-fullscreen', !!document.fullscreenElement);
     $('fullscreen').textContent = document.fullscreenElement ? 'Exit full screen' : 'Full screen';
   });
 
