@@ -14,6 +14,7 @@ Live at **cuecard.mrcomiskey.com**.
 | `fonts/` | All the fonts, stored here so the app loads fast on Chromebooks. |
 | `textures/` | The fabric wall photos (one for each theme) and the paper grain on the cards. |
 | `favicon.svg` | The little icon in the browser tab. |
+| `STUDIO-WALL.md` | The look, voice, and patterns CueCard shares with WordPlay. Check it before changing how the app looks or talks. |
 
 There's no build step. Vercel serves these files as they are.
 

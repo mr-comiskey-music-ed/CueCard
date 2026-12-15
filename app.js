@@ -396,15 +396,21 @@ function buildPanel() {
   });
 }
 
+function isPanelOpen() {
+  return $('panel').classList.contains('open');
+}
+
 function openPanel() {
-  $('panel').hidden = false;
+  $('panel').classList.add('open');
+  $('panel').setAttribute('aria-hidden', 'false');
   $('scrim').hidden = false;
   $('menuBtn').setAttribute('aria-expanded', 'true');
   $('panelClose').focus();
 }
 
 function closePanel() {
-  $('panel').hidden = true;
+  $('panel').classList.remove('open');
+  $('panel').setAttribute('aria-hidden', 'true');
   $('scrim').hidden = true;
   $('menuBtn').setAttribute('aria-expanded', 'false');
 }
@@ -442,7 +448,7 @@ function setUpButtons() {
     if (e.target.matches('input, textarea, select')) return;
 
     if (e.key === 'Escape') { closePanel(); return; }
-    if (!$('panel').hidden) return; // don't react to keys while settings are open
+    if (isPanelOpen()) return; // don't react to keys while settings are open
 
     const key = e.key.toLowerCase();
     if (key === ' ') {

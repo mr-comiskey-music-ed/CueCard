@@ -21,6 +21,8 @@
   --paper: #f3f0e8;
   --ink: #22262a;          /* card text */
   --ink-soft: #454b50;     /* Lock and Reroll labels */
+  --ink-faint: #7a7f83;    /* lighter text on paper (WordPlay's near rhymes) */
+  --ink-line: rgba(34, 38, 42, 0.35); /* outlines drawn on paper */
 
   /* Category bands, in deck order (app.js picks slot 1 to 6) */
   --band-1: #dcb958; --band-1-text: #22262a; /* yellow */
@@ -39,6 +41,7 @@
   --fabric: url("textures/fabric-dark.jpg");
   --text: #f3f1ea;
   --deck-text: #d3d6cf;
+  --low-time: #e58a7f; /* a timer in its last 10 seconds (WordPlay; CueCard has no timer) */
   --button: #f3f1ea;
   --button-text: #22262a;
   /* Soft shadows, with the light coming from the upper left */
@@ -58,6 +61,7 @@
   --fabric: url("textures/fabric-light.jpg");
   --text: #22262a;
   --deck-text: #33383c;
+  --low-time: #a94f45;
   --button: #22262a;
   --button-text: #ffffff;
   --shadow: 0 1px 1px rgba(0, 0, 0, 0.22), 2px 4px 6px rgba(0, 0, 0, 0.18), 5px 14px 26px rgba(0, 0, 0, 0.18);
@@ -379,9 +383,12 @@ svg { width: 1em; height: 1em; flex: none; fill: none; stroke: currentColor; str
   color: var(--panel-text);
   box-shadow: -6px 0 24px rgba(0, 0, 0, 0.3);
   padding: 1rem 1.4rem 2rem;
-  animation: slide 200ms ease-out;
+  /* Hidden off the right edge until opened; slides in and out */
+  transform: translateX(100%);
+  visibility: hidden;
+  transition: transform 200ms ease-out, visibility 200ms;
 }
-@keyframes slide { from { transform: translateX(100%); } }
+.panel.open { transform: none; visibility: visible; }
 
 .panel-head { display: flex; justify-content: space-between; align-items: center; }
 .panel h2 { margin: 0; font-family: "Barlow Condensed", sans-serif; font-weight: 700; font-size: 1.9rem; }
