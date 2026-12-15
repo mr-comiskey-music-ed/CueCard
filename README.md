@@ -9,9 +9,10 @@ Live at **cuecard.mrcomiskey.com**.
 | --- | --- |
 | `cards.json` | **All the cards and decks.** This is the file you'll edit most. |
 | `index.html` | The page layout. |
-| `style.css` | Colors, fonts, and sizes: the chalkboard and whiteboard, the trays, and the index cards. |
+| `style.css` | Colors, fonts, and sizes: the fabric wall, the paper cards, and their color bands. |
 | `app.js` | How everything works: dealing, locking, rerolling, saving, and sharing. |
 | `fonts/` | All the fonts, stored here so the app loads fast on Chromebooks. |
+| `textures/` | The fabric wall photos (one for each theme) and the paper grain on the cards. |
 | `favicon.svg` | The little icon in the browser tab. |
 
 There's no build step. Vercel serves these files as they are.
@@ -48,7 +49,7 @@ The file has two parts.
 ```
 
 - **`group`** puts decks under a heading in the settings panel ("Class decks" or "Songwriting spirals").
-- **Colors** are automatic: cards get index card colors (yellow, pink, blue, orange, green, and lavender) in the order the deck lists its categories.
+- **Colors** are automatic: each card's band gets a color (yellow, red, blue, orange, green, and purple) in the order the deck lists its categories.
 - **Required technique** cards in the Project deck are general starters. Swap them for the techniques from the unit you're wrapping up.
 
 ### Rules for editing JSON (so nothing breaks)
@@ -74,7 +75,7 @@ A share link stores **which card number** is showing in each category (for examp
 
 No accounts, no names, no backend, and no analytics. The browser remembers only two things, on that one computer:
 
-- the theme (chalkboard or whiteboard), and
+- the theme (dark or light), and
 - the **last hand of cards** (just card numbers), so a student who closes the tab by accident gets their cards back.
 
 When a student opens CueCard with no link, or with the same link they started from (for example, the one posted in Classroom), their last cards come back with a "Welcome back" note. Opening a **different** link shows that link's cards instead.
@@ -91,9 +92,7 @@ Then go to http://localhost:8000.
 
 ## Fonts
 
-- **Barlow** (Bold): the card prompts, so they're readable from the back of the room.
-- **Barlow Condensed:** buttons and small settings text.
-- **Special Elite:** the typewriter look on card titles, the deck name, and the tags on the tray.
-- **Cabin Sketch** (chalkboard) and **Permanent Marker** (whiteboard): the CueCard title. These two files are trimmed to only the letters in "CueCard" so they stay tiny. If you ever want to use them for other words, download the full font again.
+- **Barlow** (SemiBold and Bold): the card prompts and the category names on the bands, so they're readable from the back of the room.
+- **Barlow Condensed:** the CueCard title, the deck name, buttons, and settings text.
 
-Licenses are in the `fonts` folder (SIL Open Font License, plus Apache 2.0 for Permanent Marker and Special Elite).
+The license (SIL Open Font License) is in the `fonts` folder.

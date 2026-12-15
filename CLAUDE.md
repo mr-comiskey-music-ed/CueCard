@@ -52,18 +52,32 @@ Each category can be turned on or off.
 - No roll codes for grading.
 - No countdown timer or "pencils down" screen (removed in v2 at Mr. Comiskey's request).
 
-## Look and feel (shared with WordPlay)
+## Look and feel: "Studio wall"
 
-WordPlay and CueCard share one look, separate from the Lab apps. These are the creative, "play, not drill" apps.
+The creative, "play, not drill" apps, separate from the Lab apps. **The rule for every choice: naturalistic, not kitschy.** The materials and light look real; the type and buttons stay plain.
 
-- **Projector first.** Huge text readable from the back of the room, few controls on screen, and settings tucked into a slide-out side panel. Chromebooks get the same view at a smaller size.
-- **Cards everywhere.** Prompts, words, and constraints sit on cards that flip or deal in. Keep animations quick (under half a second) and turn them off for users who prefer reduced motion.
-- **Two themes, with a toggle** (remember the choice in the browser; this isn't student data):
-  - **Dark = chalkboard:** deep green-black background, a faint chalk-dust texture, and off-white "chalk" text.
-  - **Light = whiteboard:** off-white board with faint marker ghosting and dark "marker" text.
-- **Color-coding:** in CueCard, categories are color-coded by the index card's paper color, which is the same on both boards. (WordPlay uses chalk colors in dark mode and marker colors in light mode.)
-- **Fonts:** **Barlow** throughout (it's what Mr. Comiskey uses across his apps): SemiBold or Bold for the actual words and prompts so they're readable from far away, and Barlow Condensed for buttons and small UI. Special Elite (a worn typewriter face) for card titles, the deck name, settings headings, the tray tags, and notes. Cabin Sketch (chalkboard) and Permanent Marker (whiteboard) for the CueCard title only (subset to the letters "CueCard"). No handwritten fonts for card titles or links (tried Caveat Brush; Mr. Comiskey didn't like it). Self-host the fonts to keep things fast on Chromebooks.
-- **Boards and cards (v3):** the page is the board itself. Chalkboard has chalk dust, faint eraser smudges, a wood frame, and a wooden chalk tray. Whiteboard has faint marker ghosting, a metal frame, and a metal marker tray. The sharing links are small cream paper tags (typewriter text, paper-fiber texture, set slightly crooked) on the tray. The wood frame and tray have a calm walnut grain (wavy contour-line grain, not straight streaks; chosen from several options); the whiteboard's are brushed metal. On both boards the cards are pastel colored index cards (yellow, pink, blue, orange, green, and lavender) with faint rules and a header line. Decided: index cards, not sticky notes, and no chalk, marker, or eraser decorations on the tray. Cards sit at slight tilts; locked cards are taped down and sit straight. Dealing and rerolling flip each card over from its blank back. All textures are CSS/SVG drawn by the browser, no image files. No sound effects, ever.
+**WordPlay still has the old chalkboard and whiteboard look and needs to be updated to match this one.**
+
+- **Projector first.** Huge text readable from the back of the room, few controls on screen, and settings tucked into a slide-out side panel. Chromebooks (1366 x 768) get the same view at a smaller size.
+- **The wall:** a fabric photo covers the whole page (`textures/fabric-dark.jpg` or `textures/fabric-light.jpg`; only the current theme's photo loads). No frames, trays, chalk dust, smudges, or marker ghosting.
+- **Two themes, with a toggle** named "Dark" and "Light" (saved in the browser as `dark` or `light`; this isn't student data).
+
+  | | Dark | Light |
+  | --- | --- | --- |
+  | Wall (under the fabric) | `#3a3e42` | `#c8c2b6` |
+  | Text on the wall | `#f3f1ea` | `#22262a` |
+  | Deck name | `#d3d6cf` | `#33383c` |
+  | Main button | `#f3f1ea`, text `#22262a` | `#22262a`, text `#ffffff` |
+
+- **Cards:** natural paper (`#f3f0e8` with `textures/paper-grain.png`), text `#22262a`, Lock and Reroll labels `#454b50`. A solid color band across the top holds the category name. No ruled lines, no tilt, 2px corners, and a soft layered shadow with the light from the upper left. Same on both themes. No corner numbers (the 1 to 9 lock shortcuts still work and are listed in Settings).
+- **Band colors** go by a category's position in the deck (1 to 6, repeating): 1 `#dcb958` yellow (text `#22262a`), 2 `#a94f45` red (white text), 3 `#3a6c88` blue (white), 4 `#d08c4e` orange (text `#22262a`), 5 `#527350` green (white), and 6 `#6b5a85` purple (white).
+- **Locked cards** get a round metal pin in the band, a flatter shadow, and a solid dark "Locked" button; Reroll is hidden. The pin sits in the middle of the band and moves toward the right end when a long name or small card would put it on top of the name. No tape.
+- **Main button** says how many cards will change ("Reroll 4 cards," "Reroll 1 card"). When every card is locked, it's disabled and says "All cards locked."
+- **Bottom links** (Copy as text, Share link, Save as image, Full screen) are plain text buttons on the wall.
+- **Settings panel, pop-up message, and card backs** are plain, flat surfaces in these colors.
+- **Cards deal in** by flipping over from a plain paper back. Keep animations quick (under half a second) and turn them off for users who prefer reduced motion. Keep visible keyboard focus. No sound effects, ever.
+- **Fonts:** **Barlow** and **Barlow Condensed** only, self-hosted in `fonts/` (never loaded from Google). Barlow SemiBold or Bold for the card text and category names; Barlow Condensed for the title, deck name, buttons, and small UI. No handwritten or typewriter fonts.
+- **Save as image** draws the same look (fabric, paper cards, bands, and pins) on a 1920 x 1080 canvas in `app.js`.
 - Avoid the generic "vibe-coded" look: no gradients, glowing buttons, or emoji used as UI decoration (emoji as visual prompts are fine).
 
 ## Conventions
@@ -76,12 +90,13 @@ WordPlay and CueCard share one look, separate from the Lab apps. These are the c
 
 ## How the code is laid out
 
-- Plain static site, no build step: `index.html`, `style.css`, `app.js`, `cards.json`, and `fonts/`.
+- Plain static site, no build step: `index.html`, `style.css`, `app.js`, `cards.json`, `fonts/`, and `textures/`.
 - URL format: `?deck=project&cards=format.3,source.7&lock=format` (card numbers start at 1; categories missing from `cards` are turned off).
-- Card colors are assigned by a category's position in the deck (1 to 6, repeating), not stored in `cards.json`.
+- Card band colors are assigned by a category's position in the deck (1 to 6, repeating), not stored in `cards.json`.
 - Browser storage holds only `cuecard-theme` and `cuecard-last-hand` ({ from: starting link, hand: current link }).
 
 ## Open items
 
 - Starter card content for each category and deck (Project deck first, for the upcoming end-of-unit project). v1 has starter content for every deck; Mr. Comiskey to review, especially Required technique.
 - Visual card images: Mr. Comiskey's deck has its own visual prompts that could be reused if the images are free to use
+- Studio wall look is on the `studio-wall-look` branch, waiting for Mr. Comiskey's approval. Before merging, delete the `design/` folder (the mockups shouldn't go on the live site), and merge after class, not while students are using the app.

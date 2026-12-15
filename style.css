@@ -1,172 +1,167 @@
 /* =========================================================
-   CueCard styles
-   - Two boards: "dark" (chalkboard) and "light" (whiteboard)
-   - The cards are colored index cards on either board
+   CueCard styles: "Studio wall"
+   - The page is a fabric-covered wall (a photo texture in textures/)
+   - The cards are paper cards with a colored band across the top
+   - Two themes: "dark" (charcoal fabric) and "light" (linen fabric)
+   Rule for every choice: naturalistic, not kitschy.
    ========================================================= */
 
 /* ---------- Fonts (self-hosted, in the fonts folder) ---------- */
-/* Barlow: the card prompts and buttons (easy to read from far away) */
+/* Barlow: the card prompts and category names (easy to read from far away) */
 @font-face { font-family: "Barlow"; font-weight: 600; font-display: swap; src: url("fonts/barlow-latin-600-normal.woff2") format("woff2"); }
 @font-face { font-family: "Barlow"; font-weight: 700; font-display: swap; src: url("fonts/barlow-latin-700-normal.woff2") format("woff2"); }
+/* Barlow Condensed: the title, buttons, and small text */
 @font-face { font-family: "Barlow Condensed"; font-weight: 500; font-display: swap; src: url("fonts/barlow-condensed-latin-500-normal.woff2") format("woff2"); }
 @font-face { font-family: "Barlow Condensed"; font-weight: 600; font-display: swap; src: url("fonts/barlow-condensed-latin-600-normal.woff2") format("woff2"); }
 @font-face { font-family: "Barlow Condensed"; font-weight: 700; font-display: swap; src: url("fonts/barlow-condensed-latin-700-normal.woff2") format("woff2"); }
-/* Special Elite: a worn typewriter look for card titles, the deck name, and notes */
-@font-face { font-family: "Special Elite"; font-display: swap; src: url("fonts/special-elite-latin-400-normal.woff2") format("woff2"); }
-/* Title fonts. These files only contain the letters in "CueCard" to keep them tiny. */
-@font-face { font-family: "Chalk Title"; font-display: swap; src: url("fonts/cabin-sketch-title.woff2") format("woff2"); }
-@font-face { font-family: "Marker Title"; font-display: swap; src: url("fonts/permanent-marker-title.woff2") format("woff2"); }
 
-/* ---------- Index card colors (the same on both boards) ---------- */
+/* ---------- Colors that are the same on both walls ---------- */
 :root {
-  --paper-1: #fbf0a4; /* canary yellow */
-  --paper-2: #f9cbd6; /* pink */
-  --paper-3: #c3e2f4; /* blue */
-  --paper-4: #fcd6ac; /* orange */
-  --paper-5: #d2ebc4; /* green */
-  --paper-6: #ded2f3; /* lavender */
-  --ink: #1d2226;
-  --ink-soft: rgba(29, 34, 38, 0.62);
-  --tape: rgba(240, 232, 205, 0.72);
+  /* The paper cards */
+  --paper: #f3f0e8;
+  --ink: #22262a;          /* card text */
+  --ink-soft: #454b50;     /* Lock and Reroll labels */
 
-  /* Textures, drawn by the browser from tiny noise patterns (no image files):
-     walnut grain for the chalkboard (wavy grain lines are contour lines
-     traced through stretched noise, plus fine pores), brushed metal for the whiteboard,
-     and paper fibers for the tags on the tray. */
-  --wood-tray: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1400' height='120'%3E%3Cfilter id='t' x='0' y='0' width='100%25' height='100%25' color-interpolation-filters='sRGB'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.0025 .035' numOctaves='3' seed='7' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3CfeComponentTransfer%3E%3CfeFuncR type='table' tableValues='0 1 0 1 0 1 0 1 0 1 0'/%3E%3C/feComponentTransfer%3E%3CfeColorMatrix values='0.141 0 0 0 0.227 0.094 0 0 0 0.141 0.055 0 0 0 0.086 0 0 0 0 1' result='wood'/%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.015 .8' numOctaves='2' seed='3' result='p'/%3E%3CfeColorMatrix in='p' values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -1.2 0.5' result='pa'/%3E%3CfeComposite in='pa' in2='wood' operator='over'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23t)'/%3E%3C/svg%3E");
-  --wood-frame: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='h' x='0' y='0' width='100%25' height='100%25' color-interpolation-filters='sRGB'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.01 .13' numOctaves='3' seed='7' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3CfeComponentTransfer%3E%3CfeFuncR type='table' tableValues='0 1 0 1 0 1 0 1 0'/%3E%3C/feComponentTransfer%3E%3CfeColorMatrix values='0.141 0 0 0 0.227 0.094 0 0 0 0.141 0.055 0 0 0 0.086 0 0 0 0 1' result='wood'/%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.015 .8' numOctaves='2' seed='3' result='p'/%3E%3CfeColorMatrix in='p' values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -1.2 0.5' result='pa'/%3E%3CfeComposite in='pa' in2='wood' operator='over'/%3E%3C/filter%3E%3Cfilter id='v' x='0' y='0' width='100%25' height='100%25' color-interpolation-filters='sRGB'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.13 .01' numOctaves='3' seed='7' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3CfeComponentTransfer%3E%3CfeFuncR type='table' tableValues='0 1 0 1 0 1 0 1 0'/%3E%3C/feComponentTransfer%3E%3CfeColorMatrix values='0.141 0 0 0 0.227 0.094 0 0 0 0.141 0.055 0 0 0 0.086 0 0 0 0 1' result='wood'/%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.015 .8' numOctaves='2' seed='3' result='p'/%3E%3CfeColorMatrix in='p' values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -1.2 0.5' result='pa'/%3E%3CfeComposite in='pa' in2='wood' operator='over'/%3E%3C/filter%3E%3Crect width='300' height='300' filter='url(%23h)'/%3E%3Crect width='40' height='300' filter='url(%23v)'/%3E%3Crect x='260' width='40' height='300' filter='url(%23v)'/%3E%3C/svg%3E");
-  --metal-tray: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1400' height='160'%3E%3Cfilter id='t'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.0015 .7' numOctaves='4' seed='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0.22 0 0 0 0.62  0.22 0 0 0 0.64  0.22 0 0 0 0.67  0 0 0 0 1'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23t)'/%3E%3C/svg%3E");
-  --metal-frame: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='h'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.003 .8' numOctaves='4' seed='6' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0.22 0 0 0 0.62  0.22 0 0 0 0.64  0.22 0 0 0 0.67  0 0 0 0 1'/%3E%3C/filter%3E%3Cfilter id='v'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8 .003' numOctaves='4' seed='7' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0.22 0 0 0 0.62  0.22 0 0 0 0.64  0.22 0 0 0 0.67  0 0 0 0 1'/%3E%3C/filter%3E%3Crect width='300' height='300' filter='url(%23h)'/%3E%3Crect width='40' height='300' filter='url(%23v)'/%3E%3Crect x='260' width='40' height='300' filter='url(%23v)'/%3E%3C/svg%3E");
-  --paper-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='p'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.75' numOctaves='3' seed='5' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .35 0 0 0 0 .3 0 0 0 0 .2 0 0 0 .35 -.12'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23p)'/%3E%3C/svg%3E");
+  /* Category bands, in deck order (app.js picks slot 1 to 6) */
+  --band-1: #dcb958; --band-1-text: #22262a; /* yellow */
+  --band-2: #a94f45; --band-2-text: #ffffff; /* red */
+  --band-3: #3a6c88; --band-3-text: #ffffff; /* blue */
+  --band-4: #d08c4e; --band-4-text: #22262a; /* orange */
+  --band-5: #527350; --band-5-text: #ffffff; /* green */
+  --band-6: #6b5a85; --band-6-text: #ffffff; /* purple */
 }
 
-/* ---------- The two boards ---------- */
-/* Dark = chalkboard: wood frame, chalk tray, chalk-colored writing on the board */
+/* ---------- The two walls ---------- */
+/* Dark: charcoal fabric */
 :root,
 [data-theme="dark"] {
-  --bg: #1b2520;
-  --text: #eeede6;
-  --muted: #a9b2ab;
-  --line: rgba(238, 237, 230, 0.45);
-  --frame: #6e4b2c;
-  --tray: #5c3e24;
-  --tray-text: #efe4cf;
-  --frame-texture: var(--wood-frame);
-  --tray-texture: var(--dust), var(--wood-tray);
-  --title-font: "Chalk Title", "Special Elite", sans-serif;
-  /* Chalk dust (fine speckles) and eraser smudges (big soft clouds).
-     Both are tiny patterns the browser draws itself: no image files. */
-  --dust: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .08 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
-  --smudge: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1800' height='1200'%3E%3Cfilter id='s'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.004 .012' numOctaves='3' seed='7' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .13 -.04'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23s)'/%3E%3C/svg%3E");
-  --board: var(--dust), var(--smudge);
+  --wall: #3a3e42;
+  --fabric: url("textures/fabric-dark.jpg");
+  --text: #f3f1ea;
+  --deck-text: #d3d6cf;
+  --button: #f3f1ea;
+  --button-text: #22262a;
+  /* Soft shadows, with the light coming from the upper left */
+  --shadow: 0 1px 1px rgba(0, 0, 0, 0.36), 2px 4px 6px rgba(0, 0, 0, 0.29), 5px 14px 26px rgba(0, 0, 0, 0.29);
+  --shadow-locked: 0 1px 2px rgba(0, 0, 0, 0.42), 1px 3px 5px rgba(0, 0, 0, 0.25);
+  /* Settings panel */
+  --panel: #2b2f33;
+  --panel-text: #f3f1ea;
+  --panel-muted: #c3c7c0;
+  --line: rgba(243, 241, 234, 0.35);
   color-scheme: dark;
 }
 
-/* Light = whiteboard: metal frame, marker tray, marker-colored writing on the board */
+/* Light: linen fabric */
 [data-theme="light"] {
-  --bg: #f6f7f4;
-  --text: #1d2226;
-  --muted: #5b636a;
-  --line: rgba(29, 34, 38, 0.3);
-  --frame: #b7bcc2;
-  --tray: #c9cdd2;
-  --tray-text: #2a2f33;
-  --frame-texture: var(--metal-frame);
-  --tray-texture: var(--metal-tray);
-  --title-font: "Marker Title", "Special Elite", sans-serif;
-  /* Faint "ghosting" left behind by old erased marker */
-  --ghost: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1800' height='1200'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.003 .01' numOctaves='3' seed='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .35 0 0 0 0 .4 0 0 0 0 .5 0 0 0 .09 -.03'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E");
-  --board: var(--ghost);
+  --wall: #c8c2b6;
+  --fabric: url("textures/fabric-light.jpg");
+  --text: #22262a;
+  --deck-text: #33383c;
+  --button: #22262a;
+  --button-text: #ffffff;
+  --shadow: 0 1px 1px rgba(0, 0, 0, 0.22), 2px 4px 6px rgba(0, 0, 0, 0.18), 5px 14px 26px rgba(0, 0, 0, 0.18);
+  --shadow-locked: 0 1px 2px rgba(0, 0, 0, 0.28), 1px 3px 5px rgba(0, 0, 0, 0.17);
+  --panel: #f3f0e8;
+  --panel-text: #22262a;
+  --panel-muted: #454b50;
+  --line: rgba(34, 38, 42, 0.3);
   color-scheme: light;
 }
 
-/* ---------- Page = the board ---------- */
+/* ---------- Page = the wall ---------- */
 * { box-sizing: border-box; }
 
 html, body { height: 100%; margin: 0; }
 
 body {
-  background-color: var(--bg);
-  background-image: var(--board);
+  /* Only the current theme's fabric photo gets downloaded */
+  background-color: var(--wall);
+  background-image: var(--fabric);
+  background-size: cover;
+  background-position: center;
   color: var(--text);
   font-family: "Barlow", system-ui, sans-serif;
   font-weight: 600;
   display: flex;
   flex-direction: column;
   overflow: hidden;
-  /* The board's frame (the tray closes off the bottom) */
-  border: 12px solid var(--frame);
-  border-bottom: 0;
-  border-image: var(--frame-texture) 40 / 12px 12px 0 12px stretch;
 }
 
 button { font: inherit; color: inherit; cursor: pointer; }
 button:focus-visible { outline: 3px solid currentColor; outline-offset: 2px; }
 
-svg { width: 1.3em; height: 1.3em; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+svg { width: 1em; height: 1em; flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 
-/* ---------- Top bar (written on the board) ---------- */
+/* ---------- Top bar ----------
+   Sizes are set so they match the design at Chromebook size (1366 wide)
+   and grow on a big projector screen. */
 .topbar {
   display: flex;
+  flex-wrap: wrap;
   justify-content: space-between;
   align-items: center;
-  gap: 1rem;
-  padding: 0.6rem 1.4rem 0.3rem;
+  gap: 12px 24px;
+  padding: clamp(10px, 1.02vw, 22px) clamp(16px, 3.22vw, 64px) 0;
 }
 
-.brand { display: flex; align-items: baseline; gap: 1rem; min-width: 0; }
+.brand { display: flex; align-items: baseline; gap: clamp(10px, 1.17vw, 24px); min-width: 0; }
 
 .title {
   margin: 0;
-  font-family: var(--title-font);
-  font-weight: 400;
-  font-size: clamp(2rem, 3.4vw, 3.4rem);
-  line-height: 1;
-  rotate: -2deg;
+  font-family: "Barlow Condensed", sans-serif;
+  font-weight: 700;
+  font-size: clamp(1.8rem, 2.78vw, 3.6rem);
+  line-height: 1.1;
 }
 
 .deck-name {
+  min-height: 44px;
   background: none;
   border: 0;
   padding: 0;
-  font-family: "Special Elite", monospace;
-  font-size: clamp(1.1rem, 1.7vw, 1.7rem);
-  color: var(--muted);
+  font-family: "Barlow Condensed", sans-serif;
+  font-weight: 600;
+  font-size: clamp(1.15rem, 1.76vw, 2.3rem);
+  color: var(--deck-text);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
-  text-decoration: underline dotted var(--line) 2px;
-  text-underline-offset: 6px;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.21em;
 }
 .deck-name:hover { color: var(--text); }
 
-.actions { display: flex; justify-content: flex-end; gap: 0.6rem; }
+.actions { display: flex; align-items: center; gap: 10px; }
 
-/* ---------- Buttons ---------- */
-/* The uneven corner sizes give buttons a hand-drawn edge */
+/* The main button */
 .btn {
+  min-height: clamp(42px, 3.37vw, 66px);
+  border: 0;
+  border-radius: 5px;
+  padding: 0 clamp(16px, 1.61vw, 32px);
   font-family: "Barlow Condensed", sans-serif;
   font-weight: 600;
-  font-size: clamp(1.05rem, 1.5vw, 1.4rem);
-  padding: 0.45em 1.1em;
-  border-radius: 255px 18px 225px 18px / 18px 225px 18px 255px;
-  border: 2px solid var(--text);
-  background: transparent;
+  font-size: clamp(1.1rem, 1.61vw, 2.1rem);
   white-space: nowrap;
+  background: var(--button);
+  color: var(--button-text);
 }
-.btn.primary { background: var(--text); color: var(--bg); }
-.btn:hover { rotate: -1deg; }
+.btn:hover:not(:disabled) { filter: brightness(1.08); }
+.btn:disabled { opacity: 0.55; cursor: default; }
 
 .icon-btn {
   display: inline-grid;
   place-items: center;
-  width: 2.7rem;
-  height: 2.7rem;
-  border-radius: 30px 12px 26px 14px / 14px 26px 12px 30px;
-  border: 2px solid var(--line);
+  width: 46px;
+  height: 46px;
+  border: 0;
+  border-radius: 5px;
   background: transparent;
+  font-size: 22px; /* icon size */
 }
-.icon-btn:hover { border-color: var(--text); }
+.icon-btn:hover { background: rgba(127, 127, 127, 0.16); }
 
 /* ---------- The hand of cards ---------- */
 .hand {
@@ -176,23 +171,26 @@ svg { width: 1.3em; height: 1.3em; fill: none; stroke: currentColor; stroke-widt
   /* Each card spans two columns, so a short last row can sit in the middle */
   grid-template-columns: repeat(calc(var(--cols, 3) * 2), 1fr);
   grid-template-rows: repeat(var(--rows, 2), 1fr);
-  gap: clamp(1rem, 2vw, 2rem);
-  padding: 1rem clamp(1rem, 2.4vw, 2.6rem) 1.2rem;
+  gap: clamp(16px, 2.05vw, 40px);
+  padding: clamp(12px, 1.32vw, 26px) clamp(16px, 3.22vw, 64px);
 }
 
 .empty {
   grid-column: 1 / -1;
   grid-row: 1 / -1;
   place-self: center;
-  font-family: "Special Elite", monospace;
-  font-size: clamp(1.4rem, 2.6vw, 2.3rem);
-  color: var(--muted);
+  font-family: "Barlow Condensed", sans-serif;
+  font-size: clamp(1.4rem, 2.4vw, 2.3rem);
   text-align: center;
 }
 
-/* ---------- Index cards ---------- */
+/* ---------- Paper cards ----------
+   Inside a card, "cqi" means 1% of the card's width and "cqb" 1% of its
+   height, so everything on a card grows and shrinks with the card. */
 .card {
-  --paper: var(--paper-1);
+  --band: var(--band-1);
+  --band-text: var(--band-1-text);
+  --pad: 5.4cqi; /* space at the card's left and right edges */
   grid-column-end: span 2;
   container-type: size;
   position: relative;
@@ -200,104 +198,123 @@ svg { width: 1.3em; height: 1.3em; fill: none; stroke: currentColor; stroke-widt
   flex-direction: column;
   min-width: 0;
   min-height: 0;
-  padding: 0.7rem 1.1rem 0.5rem 1.2rem;
   color: var(--ink);
-  border-radius: 3px;
-  /* Colored card stock with faint printed rules */
+  border-radius: 2px;
   background-color: var(--paper);
-  background-image: repeating-linear-gradient(to bottom, transparent 0 calc(2.4rem - 1px), rgba(0, 0, 0, 0.07) calc(2.4rem - 1px) 2.4rem);
-  background-position: 0 1.4rem;
-  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.2), 0 8px 18px rgba(0, 0, 0, 0.16);
-  rotate: var(--tilt, 0deg); /* a slight tilt, set by app.js */
+  background-image: url("textures/paper-grain.png");
+  box-shadow: var(--shadow);
 }
 
-.card[data-color="1"] { --paper: var(--paper-1); }
-.card[data-color="2"] { --paper: var(--paper-2); }
-.card[data-color="3"] { --paper: var(--paper-3); }
-.card[data-color="4"] { --paper: var(--paper-4); }
-.card[data-color="5"] { --paper: var(--paper-5); }
-.card[data-color="6"] { --paper: var(--paper-6); }
+.card[data-color="1"] { --band: var(--band-1); --band-text: var(--band-1-text); }
+.card[data-color="2"] { --band: var(--band-2); --band-text: var(--band-2-text); }
+.card[data-color="3"] { --band: var(--band-3); --band-text: var(--band-3-text); }
+.card[data-color="4"] { --band: var(--band-4); --band-text: var(--band-4-text); }
+.card[data-color="5"] { --band: var(--band-5); --band-text: var(--band-5-text); }
+.card[data-color="6"] { --band: var(--band-6); --band-text: var(--band-6-text); }
 
-/* Locked cards are taped down, and sit straight */
-.card.locked { rotate: 0deg; }
-.card.locked::after {
-  content: "";
-  position: absolute;
-  top: -14px;
-  left: 50%;
-  width: min(38%, 170px);
-  height: 30px;
-  translate: -50% 0;
-  rotate: -3deg;
-  background: var(--tape);
-  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.12);
-  /* Torn, zigzag ends */
-  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 30' preserveAspectRatio='none'%3E%3Cpath d='M2 0L0 4L3 8L0 12L3 16L0 20L3 24L1 30H99L97 26L100 22L97 18L100 14L97 10L100 6L98 0Z'/%3E%3C/svg%3E") 0 0 / 100% 100%;
-          mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 30' preserveAspectRatio='none'%3E%3Cpath d='M2 0L0 4L3 8L0 12L3 16L0 20L3 24L1 30H99L97 26L100 22L97 18L100 14L97 10L100 6L98 0Z'/%3E%3C/svg%3E") 0 0 / 100% 100%;
-}
-
-/* The category name, handwritten on the card's header line */
+/* The colored band across the top, with the category name */
 .card-label {
-  display: flex;
-  justify-content: space-between;
-  align-items: flex-end;
-  gap: 0.5rem;
-  font-family: "Special Elite", monospace;
-  font-size: clamp(1rem, 8cqmin, 2.2rem);
-  line-height: 1.1;
-  padding-bottom: 0.15em;
-  /* The header line printed across the top of an index card, a darker shade of the card */
-  border-bottom: 2px solid color-mix(in srgb, var(--paper), #000 32%);
+  flex: none;
+  margin: 0;
+  padding: 0.5em var(--pad);
+  border-radius: 2px 2px 0 0;
+  background: var(--band);
+  color: var(--band-text);
+  font-weight: 600;
+  font-size: clamp(0.95rem, min(5.4cqi, 9cqb), 2.2rem);
+  line-height: 1.2;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
-.card-label .num { color: var(--ink-soft); font-size: 0.75em; }
 
-/* The big card text sizes itself to fit the card */
+/* The big card text sizes itself to fit the card.
+   If it still doesn't fit (lots of words on a small card), app.js shrinks it a bit more. */
 .card-text {
   flex: 1;
+  min-height: 0;
   display: flex;
-  align-items: center;
+  align-items: safe center;
   margin: 0;
+  padding: 2.4cqi var(--pad) 1cqi;
   font-weight: 700;
-  line-height: 1.12;
-  font-size: min(10.5cqi, 19cqb);
+  line-height: 1.1;
+  font-size: min(10.5cqi, 18cqb);
+  text-wrap: balance;
   overflow-wrap: break-word;
 }
-.card-text.long { font-size: min(8.8cqi, 16cqb); }
-.card-text.longer { font-size: min(7.4cqi, 13.5cqb); }
-.card-text.emoji { font-size: min(17cqi, 32cqb); letter-spacing: 0.08em; justify-content: center; }
+.card-text.long { font-size: min(8.8cqi, 15cqb); }
+.card-text.longer { font-size: min(7.4cqi, 12.5cqb); }
+.card-text.emoji { font-size: min(17cqi, 30cqb); letter-spacing: 0.08em; justify-content: center; }
 
-.card-actions { display: flex; justify-content: flex-end; gap: 0.4rem; }
+.card-actions {
+  flex: none;
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 4px;
+  min-height: 44px;
+  padding: 0 var(--pad) 1.5cqi;
+}
 
 .card-btn {
   display: inline-flex;
   align-items: center;
-  gap: 0.35em;
-  background: none;
-  border: 2px solid transparent;
-  border-radius: 30px 10px 26px 12px / 12px 26px 10px 30px;
-  padding: 0.2em 0.6em;
+  gap: 0.33em;
+  min-height: 44px;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  padding: 0 10px;
   font-family: "Barlow Condensed", sans-serif;
   font-weight: 600;
-  font-size: clamp(0.95rem, 5.5cqmin, 1.4rem);
+  font-size: clamp(1rem, min(4.4cqi, 8cqb), 1.7rem);
   color: var(--ink-soft);
 }
-.card-btn:hover { color: var(--ink); border-color: rgba(0, 0, 0, 0.25); }
-.card-btn:disabled { opacity: 0.4; cursor: default; }
-.card.locked .lock-btn { color: var(--ink); border-color: var(--ink); }
+.card-btn:hover { color: var(--ink); background: rgba(0, 0, 0, 0.06); }
 
-/* ---------- Flip: the card turns over from its blank back ---------- */
-/* The back of the card: plain card stock with a small CueCard mark */
+/* ---------- Locked cards: pinned to the wall ---------- */
+.card.locked { box-shadow: var(--shadow-locked); }
+.card.locked .reroll-btn { display: none; }
+.card.locked .lock-btn {
+  min-height: 34px;
+  padding: 0 14px 0 10px;
+  background: #22262a;
+  color: #ffffff;
+}
+.card.locked .lock-btn:hover { background: #33383c; }
+.card.locked .lock-btn:focus-visible { outline-color: #22262a; }
+
+/* The round metal pin. It sits in the middle of the band, or near the
+   right end if the category name would run into it (app.js decides). */
+.pin {
+  position: absolute;
+  z-index: 2;
+  top: -0.36em;
+  left: calc(50% - 1.45em);
+  width: 2.9em;
+  height: 2.9em;
+  font-size: clamp(0.95rem, min(5.4cqi, 9cqb), 2.2rem); /* same as the band */
+  pointer-events: none;
+}
+.card.pin-right .pin { left: auto; right: 0.2em; }
+/* Leave room so a very long name stops before the pin */
+.card.pin-right .card-label { padding-right: 2.9em; }
+
+/* ---------- Flip: the card turns over from its plain back ---------- */
 .card::before {
   content: "CueCard";
   position: absolute;
   inset: 0;
-  z-index: 2;
+  z-index: 3;
   display: grid;
   place-items: center;
   border-radius: inherit;
-  background: color-mix(in srgb, var(--paper), #000 8%);
-  color: color-mix(in srgb, var(--paper), #000 30%);
-  font-family: "Special Elite", monospace;
+  background-color: #e6e2d8;
+  background-image: url("textures/paper-grain.png");
+  color: #b7b2a6;
+  font-family: "Barlow Condensed", sans-serif;
+  font-weight: 700;
   font-size: 9cqmin;
   opacity: 0;
   pointer-events: none;
@@ -305,6 +322,7 @@ svg { width: 1.3em; height: 1.3em; fill: none; stroke: currentColor; stroke-widt
 
 .card.flip { animation: flip 420ms ease-out both; animation-delay: calc(var(--i, 0) * 35ms); }
 .card.flip::before { animation: show-back 420ms linear both; animation-delay: calc(var(--i, 0) * 35ms); }
+.card.flip .pin { animation: hide-pin 420ms linear both; animation-delay: calc(var(--i, 0) * 35ms); }
 
 @keyframes flip {
   from { transform: perspective(1200px) rotateY(180deg); }
@@ -315,50 +333,38 @@ svg { width: 1.3em; height: 1.3em; fill: none; stroke: currentColor; stroke-widt
   0%, 49% { opacity: 1; transform: scaleX(-1); }
   50%, 100% { opacity: 0; }
 }
+@keyframes hide-pin {
+  0%, 49% { opacity: 0; }
+  50%, 100% { opacity: 1; }
+}
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }
 
-/* ---------- The tray at the bottom of the board ---------- */
-.tray {
+/* ---------- Links along the bottom (plain text on the wall) ---------- */
+.bottom-links {
   display: flex;
-  align-items: center;
+  flex-wrap: wrap;
   justify-content: center;
-  gap: 1rem;
-  min-height: 3.6rem;
-  margin: 0 -12px;           /* reach across the frame on both sides */
-  padding: 0.2rem 1.6rem 0.4rem;
-  background-color: var(--tray);
-  background-image: var(--tray-texture);
-  /* A lighter lip along the top edge, and a little depth */
-  box-shadow:
-    inset 0 5px 0 rgba(255, 255, 255, 0.14),
-    inset 0 6px 0 rgba(0, 0, 0, 0.15),
-    inset 0 -10px 12px rgba(0, 0, 0, 0.22),
-    0 -4px 10px rgba(0, 0, 0, 0.25);
-  color: var(--tray-text);
+  gap: 4px 12px;
+  padding: 0 16px clamp(6px, 0.73vw, 16px);
 }
 
-.tray-links { display: flex; justify-content: center; flex-wrap: wrap; gap: 0.5rem 0.9rem; padding-top: 0.3rem; }
-
-/* Small paper tags with typewriter text, set down a little crooked */
 .link-btn {
+  min-height: 44px;
   border: 0;
-  border-radius: 2px;
-  padding: 0.3em 0.9em;
-  font-family: "Special Elite", monospace;
-  font-size: 1.1rem;
-  color: var(--ink);
-  background-color: #f6f1e3;
-  background-image: var(--paper-grain);
-  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.35), 0 3px 6px rgba(0, 0, 0, 0.15);
+  border-radius: 4px;
+  background: transparent;
+  padding: 0 14px;
+  font-family: "Barlow Condensed", sans-serif;
+  font-weight: 600;
+  font-size: clamp(1.05rem, 1.39vw, 1.8rem);
+  color: var(--text);
 }
-.link-btn:nth-child(odd) { rotate: -1deg; }
-.link-btn:nth-child(even) { rotate: 1deg; }
-.link-btn:hover { rotate: 0deg; background-color: #fffaec; }
+.link-btn:hover { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.2em; }
 
-/* ---------- Settings panel ---------- */
+/* ---------- Settings panel (a plain surface) ---------- */
 .scrim { position: fixed; inset: 0; background: rgba(0, 0, 0, 0.35); z-index: 10; }
 
 .panel {
@@ -369,61 +375,62 @@ svg { width: 1.3em; height: 1.3em; fill: none; stroke: currentColor; stroke-widt
   width: min(400px, 92vw);
   z-index: 11;
   overflow-y: auto;
-  background-color: var(--bg);
-  background-image: var(--board);
-  border-left: 10px solid var(--frame);
-  border-image: var(--frame-texture) 40 / 0 0 0 10px stretch;
+  background: var(--panel);
+  color: var(--panel-text);
+  box-shadow: -6px 0 24px rgba(0, 0, 0, 0.3);
   padding: 1rem 1.4rem 2rem;
   animation: slide 200ms ease-out;
 }
 @keyframes slide { from { transform: translateX(100%); } }
 
 .panel-head { display: flex; justify-content: space-between; align-items: center; }
-.panel h2 { margin: 0; font-family: "Special Elite", monospace; font-weight: 400; font-size: 1.8rem; }
+.panel h2 { margin: 0; font-family: "Barlow Condensed", sans-serif; font-weight: 700; font-size: 1.9rem; }
 .panel h3 {
   margin: 1.4rem 0 0.4rem;
-  font-family: "Special Elite", monospace;
-  font-weight: 400;
-  font-size: 1.15rem;
-  color: var(--muted);
+  font-family: "Barlow Condensed", sans-serif;
+  font-weight: 700;
+  font-size: 1.25rem;
+  color: var(--panel-muted);
 }
-.panel .group-name { margin: 0.8rem 0 0.3rem; font-family: "Barlow Condensed", sans-serif; font-weight: 500; color: var(--muted); }
-.panel .about { color: var(--muted); font-family: "Barlow Condensed", sans-serif; font-weight: 500; font-size: 1.1rem; margin: 0.7rem 0 0; }
+.panel .group-name { margin: 0.8rem 0 0.3rem; font-family: "Barlow Condensed", sans-serif; font-weight: 500; color: var(--panel-muted); }
+.panel .about { color: var(--panel-muted); font-family: "Barlow Condensed", sans-serif; font-weight: 500; font-size: 1.1rem; margin: 0.7rem 0 0; }
 
 .chips { display: flex; flex-wrap: wrap; gap: 0.45rem; }
 .chip {
+  min-height: 40px;
   border: 2px solid var(--line);
   background: transparent;
-  border-radius: 255px 15px 225px 15px / 15px 225px 15px 255px;
-  padding: 0.3em 0.9em;
+  border-radius: 5px;
+  padding: 0.2em 0.9em;
   font-family: "Barlow Condensed", sans-serif;
   font-weight: 600;
   font-size: 1.1rem;
 }
-.chip:hover { border-color: var(--text); }
-.chip[aria-pressed="true"] { background: var(--text); color: var(--bg); border-color: var(--text); }
+.chip:hover { border-color: var(--panel-text); }
+.chip[aria-pressed="true"] { background: var(--panel-text); color: var(--panel); border-color: var(--panel-text); }
 
 .toggles { display: grid; gap: 0.35rem; }
 .check { display: flex; align-items: center; gap: 0.6rem; font-size: 1.15rem; cursor: pointer; }
-.check input { width: 1.2rem; height: 1.2rem; accent-color: var(--text); }
-.check .swatch { width: 1.1rem; height: 0.8rem; border-radius: 2px; background: var(--paper); box-shadow: 0 1px 2px rgba(0, 0, 0, 0.3); }
+.check input { width: 1.2rem; height: 1.2rem; accent-color: var(--panel-text); }
+.check .swatch { width: 1.1rem; height: 0.8rem; border-radius: 2px; background: var(--swatch); }
 
-.keys p { font-family: "Barlow Condensed", sans-serif; font-weight: 500; color: var(--muted); line-height: 1.9; margin: 0; }
-kbd { border: 1.5px solid var(--line); border-radius: 5px; padding: 0 0.35em; font-family: inherit; color: var(--text); }
+.keys p { font-family: "Barlow Condensed", sans-serif; font-weight: 500; color: var(--panel-muted); line-height: 1.9; margin: 0; }
+kbd { border: 1.5px solid var(--line); border-radius: 5px; padding: 0 0.35em; font-family: inherit; color: var(--panel-text); }
 
-/* ---------- Toast ---------- */
+/* ---------- Pop-up message (same colors as the main button) ---------- */
 .toast {
   position: fixed;
   left: 50%;
-  bottom: 4.6rem;
-  transform: translateX(-50%) rotate(-1deg);
-  background: var(--paper-1);
-  color: var(--ink);
-  font-family: "Special Elite", monospace;
-  font-size: 1.25rem;
-  padding: 0.4em 1em;
-  border-radius: 3px;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
+  bottom: 4.2rem;
+  transform: translateX(-50%);
+  background: var(--button);
+  color: var(--button-text);
+  font-family: "Barlow Condensed", sans-serif;
+  font-weight: 600;
+  font-size: 1.3rem;
+  padding: 0.45em 1.1em;
+  border-radius: 5px;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.25), 0 8px 20px rgba(0, 0, 0, 0.25);
   opacity: 0;
   pointer-events: none;
   transition: opacity 150ms;
@@ -433,13 +440,10 @@ kbd { border: 1.5px solid var(--line); border-radius: 5px; padding: 0 0.35em; fo
 
 /* ---------- Small screens (phones) ---------- */
 @media (max-width: 700px) {
-  body { overflow: auto; border-width: 6px; border-bottom: 0; border-image-width: 6px 6px 0 6px; }
-  .topbar { padding: 0.6rem 0.8rem; }
-  .btn.primary { font-size: 1rem; padding: 0.45em 0.8em; }
-  .deck-name { font-size: 1.2rem; }
-  .hand { grid-template-columns: 1fr; grid-template-rows: none; grid-auto-rows: 34vh; }
+  body { overflow: auto; height: auto; min-height: 100%; background-attachment: fixed; }
+  .topbar { padding: 8px 12px 0; gap: 4px 12px; }
+  .btn { padding: 0 14px; }
+  .hand { grid-template-columns: 1fr; grid-template-rows: none; grid-auto-rows: max(34vh, 250px); }
   .card { grid-column: auto / span 1 !important; }
-  .tray { position: sticky; bottom: 0; margin: 0 -6px; padding: 0.3rem 0.6rem; }
-  .tray-links { gap: 0.4rem 0.6rem; }
-  .link-btn { font-size: 1rem; }
+  .bottom-links { gap: 0 4px; padding-bottom: 12px; }
 }

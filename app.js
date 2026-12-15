@@ -57,7 +57,7 @@ function categoryInfo(catId) {
   return data.categories[catId] || { name: catId };
 }
 
-// Card colors go in deck order (1 to 6, then start over), so cards
+// Card band colors go in deck order (1 to 6, then start over), so cards
 // next to each other never share a color.
 function colorFor(catId) {
   return (getDeck().categories.indexOf(catId) % 6) + 1;
@@ -249,7 +249,6 @@ function render(dealAll = false, flipped = []) {
     const el = document.createElement('article');
     el.className = 'card' + (card.locked ? ' locked' : '');
     el.dataset.color = card.color;
-    el.style.setProperty('--tilt', `${TILTS[i % TILTS.length]}deg`);
     // If the last row is short, nudge it to the middle
     const leftover = n % cols;
     if (leftover && i === n - leftover) el.style.gridColumnStart = cols - leftover + 1;
@@ -260,19 +259,20 @@ function render(dealAll = false, flipped = []) {
     }
 
     el.innerHTML = `
-      <div class="card-label"><span class="name"></span><span class="num">${i < 9 ? i + 1 : ''}</span></div>
+      <h2 class="card-label"><span></span></h2>
       <p class="card-text"></p>
       <div class="card-actions">
         <button class="card-btn lock-btn" type="button" aria-pressed="${card.locked}">
           ${card.locked ? ICONS.locked : ICONS.unlocked}<span>${card.locked ? 'Locked' : 'Lock'}</span>
         </button>
-        <button class="card-btn reroll-btn" type="button" ${card.locked ? 'disabled' : ''}>
+        <button class="card-btn reroll-btn" type="button" ${card.locked ? 'hidden' : ''}>
           ${ICONS.reroll}<span>Reroll</span>
         </button>
-      </div>`;
+      </div>
+      ${card.locked ? ICONS.pin : ''}`;
 
     // Set text this way so card text can never break the page
-    el.querySelector('.card-label .name').textContent = card.name;
+    el.querySelector('.card-label span').textContent = card.name;
     const textEl = el.querySelector('.card-text');
     textEl.textContent = card.text;
     textEl.classList.add(textSizeClass(card.text));
@@ -282,7 +282,48 @@ function render(dealAll = false, flipped = []) {
     handEl.appendChild(el);
   });
 
+  updateRerollButton();
+  fitAllText();
+  placePins();
   writeURL();
+}
+
+// The main button says how many cards will change
+function updateRerollButton() {
+  const button = $('rerollAll');
+  const count = state.active.filter((catId) => !state.locked.has(catId)).length;
+  button.disabled = count === 0;
+  if (state.active.length === 0) button.textContent = 'No cards';
+  else if (count === 0) button.textContent = 'All cards locked';
+  else button.textContent = `Reroll ${count} ${count === 1 ? 'card' : 'cards'}`;
+}
+
+// Card text starts at a size set in style.css. If the words still spill out
+// of a card (a long card on a small screen), shrink them a little at a time.
+function fitAllText() {
+  document.querySelectorAll('.card-text').forEach((el) => {
+    el.style.fontSize = '';
+    let size = parseFloat(getComputedStyle(el).fontSize);
+    while ((el.scrollHeight > el.clientHeight + 1 || el.scrollWidth > el.clientWidth + 1) && size > 12) {
+      size *= 0.94;
+      el.style.fontSize = `${size}px`;
+    }
+  });
+}
+
+// The pin sits in the middle of the band. If the category name would run
+// into it (a long name, or a small card), it moves to the right end.
+function placePins() {
+  document.querySelectorAll('.card.locked').forEach((card) => {
+    card.classList.remove('pin-right');
+    const name = card.querySelector('.card-label span');
+    const pinSize = parseFloat(getComputedStyle(card.querySelector('.pin')).fontSize) * 2.9;
+    // Where the name ends, and where the pin's round head starts
+    // (the head begins a quarter of the way into the pin picture)
+    const nameRight = name.offsetLeft + name.offsetWidth;
+    const headLeft = card.clientWidth / 2 - pinSize / 2 + pinSize * 0.25;
+    if (nameRight + 8 > headLeft) card.classList.add('pin-right');
+  });
 }
 
 // Longer card text gets a slightly smaller size so it still fits
@@ -297,13 +338,12 @@ function isEmojiOnly(text) {
   return /\p{Extended_Pictographic}/u.test(text) && !/[A-Za-z0-9]/.test(text);
 }
 
-// Small tilts so the cards look placed by hand, not lined up by a computer
-const TILTS = [-0.8, 0.6, -0.4, 0.7, -0.6, 0.4, -0.7, 0.5, -0.3];
-
 const ICONS = {
-  unlocked: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 7.5-2"/></svg>',
-  locked: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>',
+  unlocked: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V7a4 4 0 0 1 7.5-2"/></svg>',
+  locked: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>',
   reroll: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.3-5.6M20 4v4h-4"/></svg>',
+  // A round metal pin, lit from the upper left, with a soft shadow
+  pin: '<svg class="pin" viewBox="0 0 44 44" aria-hidden="true"><ellipse cx="26" cy="29" rx="10" ry="7" fill="#000" stroke="none" opacity=".28"/><circle cx="21" cy="21" r="10" fill="#b9bdc0" stroke="none"/><circle cx="20.4" cy="20.2" r="8.4" fill="#d3d6d8" stroke="none"/><ellipse cx="18" cy="17" rx="3.6" ry="2.4" fill="#f4f5f5" stroke="none"/></svg>',
 };
 
 // =========================================================
@@ -340,7 +380,7 @@ function buildPanel() {
     const info = categoryInfo(catId);
     const label = document.createElement('label');
     label.className = 'check';
-    label.style.setProperty('--paper', `var(--paper-${colorFor(catId)})`);
+    label.style.setProperty('--swatch', `var(--band-${colorFor(catId)})`);
     label.innerHTML = '<input type="checkbox"><span class="swatch"></span><span></span>';
     label.lastChild.textContent = info.name;
     const box = label.querySelector('input');
@@ -391,6 +431,8 @@ function setUpButtons() {
   document.querySelectorAll('[data-theme-choice]').forEach((btn) => {
     btn.addEventListener('click', () => setTheme(btn.dataset.themeChoice));
   });
+  window.addEventListener('resize', () => { fitAllText(); placePins(); });
+  document.fonts.ready.then(() => { fitAllText(); placePins(); });
   document.addEventListener('fullscreenchange', () => {
     document.body.classList.toggle('is-fullscreen', !!document.fullscreenElement);
     $('fullscreen').textContent = document.fullscreenElement ? 'Exit full screen' : 'Full screen';
@@ -450,102 +492,131 @@ function copyAsText() { copyToClipboard(handAsText(), 'Cards copied as text'); }
 function copyLink() { writeURL(); copyToClipboard(location.href, 'Link copied: everyone who opens it gets these cards'); }
 
 // Draws the hand onto a picture (1920 × 1080, slide-sized) right in the browser.
+// It copies the look of the screen: fabric wall, paper cards, color bands, and pins.
 // Nothing gets uploaded.
 async function saveImage() {
-  await document.fonts.ready;
-  const W = 1920, H = 1080, PAD = 70, GAP = 36, TOP = 170;
+  const W = 1920, H = 1080, PAD = 62, GAP = 40, TOP = 116;
   const canvas = document.createElement('canvas');
   canvas.width = W;
   canvas.height = H;
   const ctx = canvas.getContext('2d');
   const css = getComputedStyle(document.documentElement);
   const color = (name) => css.getPropertyValue(name).trim();
-
   const dark = document.documentElement.dataset.theme !== 'light';
-  const titleFont = dark ? '"Chalk Title"' : '"Marker Title"';
-  await Promise.all([document.fonts.load(`80px ${titleFont}`, 'CueCard'), document.fonts.load('40px "Special Elite"')]);
 
-  // Background: the board, with its frame around the edge
-  ctx.fillStyle = color('--bg');
+  let fabric, grain;
+  try {
+    [fabric, grain] = await Promise.all([
+      loadImage(`textures/fabric-${dark ? 'dark' : 'light'}.jpg`),
+      loadImage('textures/paper-grain.png'),
+      document.fonts.load('700 40px "Barlow Condensed"'),
+      document.fonts.load('600 40px "Barlow Condensed"'),
+      document.fonts.load('700 40px Barlow'),
+      document.fonts.load('600 40px Barlow'),
+    ]);
+  } catch (err) {
+    toast('Couldn\'t make the image. Try again.');
+    return;
+  }
+
+  // Background: the fabric wall, cropped to fill the picture
+  ctx.fillStyle = color('--wall');
   ctx.fillRect(0, 0, W, H);
-  ctx.strokeStyle = color('--frame');
-  ctx.lineWidth = 28;
-  ctx.strokeRect(0, 0, W, H);
+  const zoom = Math.max(W / fabric.width, H / fabric.height);
+  const fw = fabric.width * zoom, fh = fabric.height * zoom;
+  ctx.drawImage(fabric, (W - fw) / 2, (H - fh) / 2, fw, fh);
 
   // Title and deck name
   ctx.textBaseline = 'alphabetic';
   ctx.fillStyle = color('--text');
-  ctx.font = `80px ${titleFont}`;
-  ctx.fillText('CueCard', PAD, 115);
-  const titleWidth = ctx.measureText('CueCard').width;
-  ctx.fillStyle = color('--muted');
-  ctx.font = '44px "Special Elite"';
-  ctx.fillText(getDeck().name, PAD + titleWidth + 30, 112);
+  ctx.font = '700 56px "Barlow Condensed"';
+  ctx.fillText('CueCard', PAD, 78);
+  const deckX = PAD + ctx.measureText('CueCard').width + 24;
+  const deckText = $('deckName').textContent;
+  ctx.fillStyle = color('--deck-text');
+  ctx.font = '600 36px "Barlow Condensed"';
+  ctx.fillText(deckText, deckX, 77);
+  ctx.fillRect(deckX, 84, ctx.measureText(deckText).width, 1.5); // underline
 
-  // Cards
+  // Cards, in the same layout as on screen
   const hand = currentHand();
   const n = hand.length;
   const cols = n <= 3 ? Math.max(n, 1) : n === 4 ? 2 : 3;
   const rows = Math.max(1, Math.ceil(n / cols));
   const cw = (W - PAD * 2 - GAP * (cols - 1)) / cols;
   const ch = (H - TOP - PAD - GAP * (rows - 1)) / rows;
+  const k = Math.min(cw / 407, ch / 260, 1.6); // card scale, compared with a card on a Chromebook screen
+  const paperGrain = ctx.createPattern(grain, 'repeat');
+  const shadows = dark
+    ? { normal: [[0, 1, 1, 0.36], [2, 4, 6, 0.29], [5, 14, 26, 0.29]], locked: [[0, 1, 2, 0.42], [1, 3, 5, 0.25]] }
+    : { normal: [[0, 1, 1, 0.22], [2, 4, 6, 0.18], [5, 14, 26, 0.18]], locked: [[0, 1, 2, 0.28], [1, 3, 5, 0.17]] };
 
   hand.forEach((card, i) => {
     const leftover = n % cols;
     const shift = leftover && i >= n - leftover ? ((cols - leftover) * (cw + GAP)) / 2 : 0;
     const x = PAD + shift + (i % cols) * (cw + GAP);
     const y = TOP + Math.floor(i / cols) * (ch + GAP);
+    const pad = 22 * k;
 
-    // Tilt the card a little, the same way as on screen (locked cards sit straight)
-    ctx.save();
-    if (!card.locked) {
-      ctx.translate(x + cw / 2, y + ch / 2);
-      ctx.rotate((TILTS[i % TILTS.length] * Math.PI) / 180);
-      ctx.translate(-(x + cw / 2), -(y + ch / 2));
-    }
-
-    // The colored index card, with a shadow and faint printed rules
-    ctx.shadowColor = 'rgba(0, 0, 0, 0.25)';
-    ctx.shadowBlur = 18;
-    ctx.shadowOffsetY = 6;
-    ctx.fillStyle = color(`--paper-${card.color}`);
-    ctx.fillRect(x, y, cw, ch);
+    // The paper, with its soft shadow (one layer at a time)
+    ctx.fillStyle = color('--paper');
+    (card.locked ? shadows.locked : shadows.normal).forEach(([sx, sy, blur, alpha]) => {
+      ctx.shadowColor = `rgba(0, 0, 0, ${alpha})`;
+      ctx.shadowOffsetX = sx * k;
+      ctx.shadowOffsetY = sy * k;
+      ctx.shadowBlur = blur * k;
+      roundRect(ctx, x, y, cw, ch, 2);
+      ctx.fill();
+    });
     ctx.shadowColor = 'transparent';
-    ctx.fillStyle = 'rgba(0, 0, 0, 0.07)';
-    for (let ly = y + 140; ly < y + ch - 10; ly += 44) ctx.fillRect(x, ly, cw, 2);
+    ctx.fillStyle = paperGrain;
+    roundRect(ctx, x, y, cw, ch, 2);
+    ctx.fill();
 
-    // Category label, handwritten on the card's header line
-    ctx.fillStyle = color('--ink');
-    ctx.font = '40px "Special Elite"';
-    ctx.fillText(card.name, x + 30, y + 68);
-    ctx.fillStyle = 'rgba(0, 0, 0, 0.28)';
-    ctx.fillRect(x, y + 86, cw, 3);
+    // The color band with the category name
+    const bandFont = 22 * k;
+    const bandH = bandFont * 1.2 + bandFont;
+    ctx.fillStyle = color(`--band-${card.color}`);
+    roundRect(ctx, x, y, cw, bandH, 2);
+    ctx.fill();
+    ctx.fillRect(x, y + bandH - 4, cw, 4); // square bottom corners
+    ctx.font = `600 ${bandFont}px Barlow`;
+    ctx.fillStyle = color(`--band-${card.color}-text`);
 
-    // A strip of tape on locked cards
-    if (card.locked) {
-      ctx.save();
-      ctx.translate(x + cw / 2, y);
-      ctx.rotate(-0.05);
-      ctx.fillStyle = color('--tape');
-      ctx.fillRect(-85, -16, 170, 32);
-      ctx.restore();
+    // The pin on locked cards: in the middle, or at the right end if the name is long
+    const pinSize = bandFont * 2.9;
+    let pinX = x + cw / 2 - pinSize / 2;
+    const nameWidth = ctx.measureText(card.name).width;
+    let nameRoom = cw - pad * 2;
+    if (card.locked && x + pad + nameWidth + 8 > pinX + pinSize * 0.25) {
+      pinX = x + cw - pinSize - bandFont * 0.2;
+      nameRoom = cw - pad - pinSize;
     }
+    ctx.fillText(fitText(ctx, card.name, nameRoom), x + pad, y + bandFont * 0.5 + bandFont * 0.95);
+    if (card.locked) drawPin(ctx, pinX, y - bandFont * 0.36, pinSize);
 
     // Card text: shrink until it fits
     ctx.fillStyle = color('--ink');
-    const boxW = cw - 60, boxH = ch - 120;
-    let size = isEmojiOnly(card.text) ? 130 : 84;
+    const boxW = cw - pad * 2;
+    const boxTop = y + bandH + 10 * k;
+    const boxH = ch - bandH - 10 * k - 28 * k;
+    const emoji = isEmojiOnly(card.text);
+    let size = emoji ? Math.min(cw * 0.17, ch * 0.3) : Math.min(cw * 0.105, ch * 0.2);
     let lines;
     do {
       ctx.font = `700 ${size}px Barlow`;
       lines = wrapText(ctx, card.text, boxW);
-      size -= 4;
-    } while ((lines.length * size * 1.18 > boxH || lines.some((l) => ctx.measureText(l).width > boxW)) && size > 20);
-    size += 4;
-    const lineH = size * 1.15;
-    let ty = y + 100 + (boxH - lines.length * lineH) / 2 + size * 0.85;
-    lines.forEach((line) => { ctx.fillText(line, x + 30, ty); ty += lineH; });
-    ctx.restore();
+      size -= 2;
+    } while ((lines.length * size * 1.1 > boxH || lines.some((l) => ctx.measureText(l).width > boxW)) && size > 16);
+    size += 2;
+    ctx.font = `700 ${size}px Barlow`;
+    const lineH = size * 1.1;
+    let ty = boxTop + (boxH - lines.length * lineH) / 2 + size * 0.82;
+    lines.forEach((line) => {
+      const lx = emoji ? x + (cw - ctx.measureText(line).width) / 2 : x + pad;
+      ctx.fillText(line, lx, ty);
+      ty += lineH;
+    });
   });
 
   canvas.toBlob((blob) => {
@@ -556,6 +627,42 @@ async function saveImage() {
     setTimeout(() => URL.revokeObjectURL(link.href), 2000);
     toast('Image saved');
   }, 'image/png');
+}
+
+function loadImage(src) {
+  return new Promise((resolve, reject) => {
+    const img = new Image();
+    img.onload = () => resolve(img);
+    img.onerror = reject;
+    img.src = src;
+  });
+}
+
+// The same round metal pin as on screen (drawn on a 44 × 44 grid)
+function drawPin(ctx, x, y, size) {
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.scale(size / 44, size / 44);
+  const shape = (fill, alpha, cx, cy, rx, ry) => {
+    ctx.globalAlpha = alpha;
+    ctx.fillStyle = fill;
+    ctx.beginPath();
+    ctx.ellipse(cx, cy, rx, ry, 0, 0, Math.PI * 2);
+    ctx.fill();
+  };
+  shape('#000', 0.28, 26, 29, 10, 7);
+  shape('#b9bdc0', 1, 21, 21, 10, 10);
+  shape('#d3d6d8', 1, 20.4, 20.2, 8.4, 8.4);
+  shape('#f4f5f5', 1, 18, 17, 3.6, 2.4);
+  ctx.restore();
+}
+
+// Shorten text with "…" if it's wider than maxWidth
+function fitText(ctx, text, maxWidth) {
+  if (ctx.measureText(text).width <= maxWidth) return text;
+  let cut = text;
+  while (cut.length > 1 && ctx.measureText(`${cut}…`).width > maxWidth) cut = cut.slice(0, -1);
+  return `${cut.trimEnd()}…`;
 }
 
 function wrapText(ctx, text, maxWidth) {
