@@ -20,6 +20,8 @@ This is a **creative** app, not a drill. No scores or grades.
 
 - Draw a hand of cards, one per active category.
 - **Lock** any card you like and **reroll** the rest (one card at a time or all unlocked at once).
+- **No quick repeats:** a card can't come back until at least 10 other cards from its category have been drawn (fewer in categories too small for that). This memory resets when the page reloads and isn't saved anywhere.
+- **New cards go at the end** of a list in `cards.json`, so card numbers in links that were already posted still point to the same cards.
 - **Browser save:** the last hand is kept in localStorage (card numbers only) so an accidentally closed tab can be recovered. It comes back when the app is opened with no link or with the same link the hand started from; a different link wins.
 - **Copy as text:** copies the current constraints as plain text for pasting into Classroom or a doc. No codes.
 - **Share link:** copies a URL that reproduces the exact roll.
