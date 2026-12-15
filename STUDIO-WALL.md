@@ -79,13 +79,15 @@ The rule for every choice: **naturalistic, not kitschy.** The materials and ligh
 - **Settings panel:** a flat surface, at most 400px wide, sliding in and out from the right over a 35% black scrim. Heading "Settings," section headings in Condensed 700 muted. Choices are chips (outlined, filled when on). On/off settings are plain checkboxes. Theme, then Keyboard, are the last two sections.
 - **Pop-up message:** main button colors, Condensed 600 at 1.3rem, centered near the bottom, fades in 150ms, stays 2.2 seconds.
 - **Pin (CueCard):** a round metal pin in the band of a locked card, with a flatter shadow.
+- **Mode tabs (WordPlay):** three strips centered in the top bar, each in its mode's band color with the card shadow. The current mode is in full color, bold, underlined, and sits 3px lower; the others are gray and faded until you point at them.
 - **Inputs on the wall (WordPlay):** paper-colored with a small inset shadow.
 
 ### Motion
 
 - Cards **deal in by flipping over from a plain paper back** (420ms, ease-out). CueCard staggers cards by 35ms.
+- **Opening a WordPlay mode** is the one longer move: the picked card or tab grows into a paper card that fills the space under the tabs (450ms), then fades to show the mode (350ms). Mr. Comiskey asked for this slower, fuller reveal.
 - A card that is itself a button may lift 3px on hover.
-- Panel slides 200ms; messages fade 150ms. Everything stays under half a second.
+- Panel slides 200ms; messages fade 150ms. Everything else stays under half a second.
 - All animation turns off for people who prefer reduced motion.
 - No sound effects, ever (a beat or click track the user starts is not a sound effect).
 
@@ -128,7 +130,7 @@ A prompt is a constraint plus permission: one concrete thing to do, then out of 
 
 ## 5. Shared features and patterns
 
-- **Page layout:** top bar (title on the left, then the deck or mode name, controls and the settings icon on the right), cards in the middle, plain links along the bottom of the wall.
+- **Page layout:** top bar (title on the left; CueCard's deck name or WordPlay's mode tabs; the settings icon on the right), cards in the middle, plain links along the bottom of the wall. The title is never the only way home: WordPlay's tabs show where you are.
 - **Few controls on screen;** everything else in Settings. Escape or the scrim closes it.
 - **One link reproduces the screen** (settings, roll or seed, and locks).
 - **Deal, keep, redraw:** new content flips in; keep what you like, redraw the rest.
