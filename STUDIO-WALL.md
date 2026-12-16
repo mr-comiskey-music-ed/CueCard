@@ -85,6 +85,9 @@ Both apps set a band color with `data-color="1"` to `"6"`.
 - **Mode tabs (WordPlay):** three strips centered in the top bar, each in its mode's band color. The current mode is in full color with the card shadow; the others are gray, faded, and flat until you point at them. No underline.
 - **Deck menu (CueCard):** the deck name drops down a small menu of decks in the panel's colors.
 - **Inputs on the wall (WordPlay):** paper-colored with a small inset shadow.
+- **Beat player (WordPlay):** tucked behind a "Beat" bottom link; it opens just above the bottom links on a flat surface in the panel's colors. While it's closed the link reads "Beat (playing)" when the beat is on. Clicking anywhere else or Escape closes it, and the beat keeps playing.
+- **A space to write (WordPlay prompts):** a blank line a student fills in is a shaded box with a dashed edge and a faint "your line," so it reads as a place to write, not as a ruled line on the page.
+- **Small labels sit above what they label** (like "Couplet 1," "Nouns," or "Starters if you get stuck"), in Barlow Condensed and the softer ink, never underlined.
 
 ### Motion
 
@@ -99,7 +102,7 @@ Both apps set a band color with `data-color="1"` to `"6"`.
 
 The apps talk like a relaxed music teacher at the front of the room: short, plain, and a little playful. They tell you what happens; they don't cheer or grade.
 
-- **Plain verbs on buttons**, sentence case: "Reroll 4 cards," "New prompt," "Copy as text," "Full screen."
+- **Plain verbs on buttons**, sentence case: "Reroll 4 cards," "New prompt: random," "Copy as text," "Full screen."
 - **Pop-up messages say what happened, then what it means**, joined by a colon: "Link copied: everyone who opens it gets these cards." No period on a one-phrase message.
 - **Errors say what went wrong and what to try:** "Couldn't make the image. Try again."
 - **No praise or judgment** ("Nice work," "Great job," "Pens down"). State the next move: "Press Go again for another round."
@@ -137,6 +140,7 @@ A prompt is a constraint plus permission: one concrete thing to do, then out of 
 
 - **Page layout:** top bar (title on the left; CueCard's deck name or WordPlay's mode tabs; the settings icon on the right), cards in the middle, plain links along the bottom of the wall. The title is never the only way home: WordPlay's tabs show where you are.
 - **Few controls on screen;** everything else in Settings. Escape or the scrim closes it.
+- **Nothing scrolls** on a laptop or projector: every screen is sized to fit (cards, boards, and prompts shrink their text just enough). Only phones scroll.
 - **One link reproduces the screen** (settings, roll or seed, and locks).
 - **Deal, keep, redraw:** new content flips in; keep what you like, redraw the rest.
 - **Undo the big changes:** rerolling a whole hand, switching decks, or "New words for everyone" shows a pop-up message with Undo, so a stray key press never loses something the class was using. Small changes (one card, one prompt) don't need it.
